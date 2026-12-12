@@ -521,6 +521,37 @@ footer a:hover{color:white}
 .branchAction button:hover{background:#57d9c91c}
 .branchAction .ico{width:16px}#branchClear .ico{width:15px}
 @media(max-width:460px){.branchAction{font-size:12px}#branchGo{padding-inline:10px 6px}#branchName{margin-right:4px}}
+
+#resumeHere{left:50%;right:auto;top:auto;bottom:12px;transform:translateX(-50%);padding:10px 16px;
+ border-color:#8ae9db90;background:linear-gradient(110deg,#184053f5,#10243cf7);box-shadow:0 4px 15px #020e2482;white-space:nowrap}
+#resumeHere:hover,#resumeHere:focus-visible{background:#1a4a61}
+#volume .branchAction{box-shadow:0 8px 24px #020b1cbb,0 0 25px #74faff22,inset 0 1px #e6fffc54}
+#branchGo b{padding:6px 8px;border-radius:16px;background:#74ffe619}
+#branchGo:focus-visible b,#branchGo:hover b{color:#06162b;background:#88f8e8}
+
+#volume:focus-visible{outline:1px solid #6feeda66;outline-offset:-2px;border-radius:16px}
+#volume .branchAction{bottom:6px}
+#volume .branchAction.high{bottom:auto;top:48px}
+#volume .pathChip:active{transform:none}
+#volume #resumeHere:active{transform:translateX(-50%)}
+#volume .branchAction:focus-within{border-color:var(--mint)}
+@media(max-width:460px){
+ #volume .pathChip{font-size:11px;padding:6px 8px}
+ #volume .branchAction button{min-height:38px}
+}
+
+/* The "全树" control already performs the zoom bar's fit action. */
+@media(max-width:530px){
+ .inSpace #liveZoom .fit{display:none}
+ .inSpace #liveZoom{padding:2px}
+ .inSpace #liveZoom .zText{min-width:42px;font-size:11px}
+ #panel.inSpace .footbar{justify-content:space-between}
+}
+@media(max-width:440px){
+ #upLayer span:not(.ico){display:none}
+ #volume #upLayer{gap:4px}
+ .inSpace #liveZoom .zText{min-width:40px}
+}
 </style>
 </head>
 <body>
@@ -560,7 +591,7 @@ footer a:hover{color:white}
       </div>
       <div class="quick"><span>经典开局</span><button data-open="H9">花月 <span>H9</span></button><button data-open="G9">浦月 <span>G9</span></button></div>
     </div>
-    <div class="heroStage stage" id="hero" aria-label="开局必胜树，224 个白二应点。可滚轮缩放，悬停查看局面，点击进入对弈。" tabindex="0">
+    <div class="heroStage stage" id="hero" aria-label="开局必胜树，224 个白二应点。可滚轮缩放，悬停查看局面，点击开局分支进入立体树。" tabindex="0">
       <div class="backlight"></div><img id="poster" alt="" decoding="async" fetchpriority="high" src="poster.webp">
       <canvas class="world"></canvas><canvas class="glass"></canvas>
       <div class="loading" id="waiting"><i></i><span>展开棋谱</span></div>
@@ -620,11 +651,12 @@ footer a:hover{color:white}
       </div>
       <div class="stage volStage" tabindex="0" id="volume" aria-label="三维必胜树。横纵坐标对应棋盘，每落一手上一层，下方 H8 为第一层，最高为第 35 手。单击固定，双击进入下一层。拖动旋转，按住 Shift 拖动平移。">
         <canvas class="planes"></canvas><canvas class="structure"></canvas><canvas class="liquid"></canvas><canvas class="fibreGL" hidden></canvas><canvas class="glints"></canvas>
-        <div class="branchAction" id="branchAction" hidden>
-          <button id="branchGo"><span id="branchName"></span><b>进入下一层</b><span data-icon="arrow"></span></button>
+        <div class="branchAction" id="branchAction" role="group" aria-label="确认本轮白着" hidden>
+          <button id="branchGo"><span id="branchName" aria-live="polite"></span><b>进入下一层</b><span data-icon="arrow"></span></button>
           <button id="branchClear" aria-label="取消选点" title="取消选点" data-icon="close"></button>
         </div>
-        <button class="pathChip" hidden id="upLayer" title="回到上一级"></button>
+        <button class="pathChip" hidden id="upLayer" title="回看上一级，保留当前棋序"></button>
+        <button class="pathChip" hidden id="resumeHere" title="定位到实战分支继续选点"><span data-icon="locate"></span><span>回到本局选点</span></button>
       </div>
       <div hidden class="stage liveStage" tabindex="0" id="live" aria-label="联动必胜树，可缩放和拖动，点击节点查看该局面">
         <canvas class="world"></canvas><canvas class="glass"></canvas>
@@ -711,7 +743,7 @@ footer a:hover{color:white}
     <p>例子里已下 17 手，白棋选 O10 后，黑按原谱应 K12 最长到第 31 手，从当前起还可走 14 手。短杀复查另试连续冲四。若黑改下 E11，可以最迟在第 27 手取胜。两者都是上界，最短强制胜手数仍未知。短杀复查不改变原谱和对弈记录。</p>
     <h3>操作</h3>
     <p>悬停看谱，拖动平移，滚轮或双指缩放。触屏轻点树节点后可以确认进入。可用左右方向键回看回合。在棋盘中使用方向键选择交点，按回车落子。按 Esc 可关闭浮窗或退出放大。</p>
-    <p class="sub">本页通过预计算的策略查表，完整的证书复验需运行仓库中的 verify.sh。花月与浦月名称参照中国五子棋竞赛规则附录一。</p>
+    <p class="sub">本页通过预计算的策略查表，完整的证书复验可在仓库根目录运行 make verify。花月与浦月名称参照中国五子棋竞赛规则附录一。</p>
   </div>
   <form id="jump" method="dialog" hidden>
     <label for="sequence">输入白着，或从 H8 起的完整棋序</label>
@@ -1040,7 +1072,7 @@ class Strategy {
 
 ;
 // At a black node, slot j is a terminal exactly 2*j plies later.
-// counts counts histories (not boards); mass counts conserved edge widths.
+// The first vector counts ordered histories. The next is the fraction of each length.
 // The cache key includes the real ply. One compressed record may be
 // reachable at different plies with different numbers of empty squares.
 let layers;
@@ -1537,9 +1569,9 @@ function strandRank(count,d){
  if(d.hi<=d.lo)return 0;
  return limit(Math.log(count/d.lo)/Math.log(d.hi/d.lo),0,1);
 }
-// Left to right in the side view, pull successive Chebyshev rings away
-// from H8. A 180-degree rotation moves a half-ring onto the opposite
-// side. The plan view always uses the exact intersections.
+// Assign integer history intervals by Chebyshev ring around H8. This
+// ordering is independent of projection. Both horizontal dimensions
+// of the 3D geometry always use the actual board coordinates.
 function ringOrder(w){
  const x=w%15-7,y=Math.floor(w/15)-7,r=Math.max(Math.abs(x),Math.abs(y));
  if(!r)return 0;
@@ -2253,7 +2285,9 @@ function preview(item,x,y,pin=false){
  p.style.top=clamp(pin?(innerHeight-h)/2:y-h*.47,9,innerHeight-h-9)+'px';
 }
 function dismissTip(){
- pointAtBoard(null);
+ const d=volume?.directory;
+ if(spatial&&d?.pin&&d.current()&&d.anchor===state)pointAtBoard(childOf(state,d.w));
+ else pointAtBoard(null);
  $('popup').hidden=true;$('popup').classList.remove('pinned');tipItem=null;
 }
 $('popCancel').onclick=dismissTip;
@@ -2681,9 +2715,9 @@ function strandRank(count,d){
  if(d.hi<=d.lo)return 0;
  return limit(Math.log(count/d.lo)/Math.log(d.hi/d.lo),0,1);
 }
-// Left to right in the side view, pull successive Chebyshev rings away
-// from H8. A 180-degree rotation moves a half-ring onto the opposite
-// side. The plan view always uses the exact intersections.
+// Assign integer history intervals by Chebyshev ring around H8. This
+// ordering is independent of projection. Both horizontal dimensions
+// of the 3D geometry always use the actual board coordinates.
 function ringOrder(w){
  const x=w%15-7,y=Math.floor(w/15)-7,r=Math.max(Math.abs(x),Math.abs(y));
  if(!r)return 0;
@@ -3092,12 +3126,15 @@ class Camera {
      const panButton=!!this.directory&&(e.button===1||e.button===2);
      if(!ready||e.button!==0&&!panButton)return;
      if(panButton)e.preventDefault();
-     this.drop();this.touch.set(e.pointerId,coords(e));
+     const travelling=!!this.directory&&!!this.tween;
+     if(!travelling)this.drop();
+     this.touch.set(e.pointerId,coords(e));
      el.setPointerCapture(e.pointerId);
      if(this.touch.size===1){
        this.startPos=coords(e);this.drag=false;this.panButton=panButton;
+       this.ignoreClick=travelling;
        const k=this.directory?.at(...this.startPos);
-       this.pressed=panButton?null:k?{shelf:k,pointed:this.directory.pointed?{...this.directory.pointed,x:this.startPos[0]}:null}:
+       this.pressed=panButton?null:k?{shelf:k,pointed:this.directory.pointed?{...this.directory.pointed,x:this.startPos[0],y:this.startPos[1]}:null}:
          this.directory?.enabled()?null:this.hit(...this.startPos);
      }else this.drag=true;
      invalidate(this);
@@ -3109,6 +3146,7 @@ class Camera {
        const old=pinch();this.touch.set(e.pointerId,xy);const now=pinch();
        const past=this.drag;
        if(past||dist(this.startPos,xy)>5){
+         if(this.tween)this.drop();
          this.drag=true;el.classList.add('drag');
          if(!past&&this.directory&&!this.directory.pin)this.directory.close();
          if(this.touch.size>1)this.zoom(old[0],old[1],now[2]/old[2]);
@@ -3127,7 +3165,7 @@ class Camera {
      if(!this.touch.delete(e.pointerId))return;
      if(!this.touch.size){
        this.el.classList.remove('drag');
-       if(!this.drag&&e.type==='pointerup'){
+       if(!this.drag&&!this.ignoreClick&&e.type==='pointerup'){
          const item=this.pressed;
          if(item?.shelf)this.directory.click(item.shelf,e.pointerType==='touch',item.pointed);
          else if(!item&&this.directory?.pin&&e.button===0)this.directory.close();
@@ -3935,7 +3973,7 @@ class ExactGraph extends Camera {
 
 ;
 // At a black node, slot j is a terminal exactly 2*j plies later.
-// counts counts histories (not boards); mass counts conserved edge widths.
+// The first vector counts ordered histories. The next is the fraction of each length.
 // The cache key includes the real ply. One compressed record may be
 // reachable at different plies with different numbers of empty squares.
 let layers;
@@ -4029,9 +4067,13 @@ class PlyDirectory{
  constructor(view){
    this.v=view;this.ply=0;this.w=-1;this.pin=false;this.trace=null;this.grid=grid;
    const panel=$('branchAction');
-   for(const event of ['pointerdown','pointermove','keydown','dblclick'])panel.addEventListener(event,e=>e.stopPropagation());
+   for(const event of ['pointerdown','pointermove','dblclick','wheel'])panel.addEventListener(event,e=>e.stopPropagation());
+   panel.addEventListener('keydown',e=>{
+     e.stopPropagation();
+     if(e.key==='Escape'){e.preventDefault();this.close();view.el.focus({preventScroll:true})}
+   });
    $('branchGo').onclick=()=>this.commit();
-   $('branchClear').onclick=()=>this.close();
+   $('branchClear').onclick=()=>{this.close();view.el.focus({preventScroll:true})};
    view.el.addEventListener('keydown',e=>{
      if(e.target===view.el&&e.key==='Enter'&&this.pin&&this.enabled()){
        e.preventDefault();e.stopImmediatePropagation();this.commit();
@@ -4060,7 +4102,7 @@ class PlyDirectory{
  at(x,y){
    const v=this.v;
    this.pointed=null;
-   if(!this.enabled()||v.tween||v.busy||!this.current()||x<36||x>v.w-3)return 0;
+   if(!this.enabled()||v.tween||v.busy||!this.current()||x<(v.top?1:31)||x>v.w-1)return 0;
    this.pointed=v.comb.ray(x,y,3.65);
    // Even the very tip of a bundle only identifies the immediate reply.
    return this.pointed?this.nextPly():0;
@@ -4078,16 +4120,29 @@ class PlyDirectory{
    });
    return true;
  }
+ previewMove(w){
+   if(!this.enabled()||!this.current())return false;
+   const row=filamentPlan(state).byW.get(w);
+   if(!row||this.v.row>=0&&this.v.row!==Math.floor(w/15))return false;
+   if(this.pin&&this.w===w)return true;
+   this.click(this.nextPly(),false,{bin:row.bands.find(b=>b.end===row.end)});
+   return this.pin&&this.w===w;
+ }
  click(k,touch,hit){
    if(!hit||k!==this.nextPly()||!this.current())return;
+   if(!hit.bin||!filamentPlan(state).byW.get(hit.bin.w)?.bands.includes(hit.bin))return;
    if(this.pin&&this.w===hit.bin.w){this.commit();return}
    this.hover(hit.bin.w,hit.bin);
    this.pin=true;this.anchor=state;
    const d=game.distribution(state),b=d.bs[this.w];
    $('branchName').textContent='白 '+cell(this.w)+' → 黑 '+cell(b);
    $('branchGo').querySelector('b').textContent=d.ds[this.w]===state.q.length+2?'落子至终局':'进入下一层';
+   $('branchGo').setAttribute('aria-label',$('branchName').textContent+'，'+$('branchGo').querySelector('b').textContent);
+   $('branchAction').classList.toggle('high',hit.y>this.v.h-63);
    $('branchAction').hidden=false;
-   this.v.el.style.cursor='pointer';invalidate(this.v);
+   $('pickerPrompt').textContent='已选中，确认后落子';
+   this.v.el.style.cursor='pointer';
+   this.v.el.focus({preventScroll:true});invalidate(this.v);
  }
  commit(){
    if(!this.pin||this.anchor!==state||!this.enabled()||!this.current()||this.ply!==this.nextPly())return;
@@ -4213,15 +4268,26 @@ function rackFront(v,c,time){
  }
  const m=v.comb.marker;
  if(m&&v.top){
-   const pt=worldPoint(v,...coord(m.w),v.s.q.length);
-   circle(c,pt,STONE*v.a*.5,1.4,'#ffeda7');
-   const val='白 '+cell(m.w)+' · 黑 '+cell(game.distribution(v.s).bs[m.w]);
-   tab(c,clamp(pt[0],66,v.w-66),clamp(pt[1]-v.a*.5-17,13,v.h-14),val,'#fff5cd');
- }
- if(m)waistDetail(c,v,m,time);
+   const b=game.distribution(v.s).bs[m.w];
+   const pt=worldPoint(v,...coord(m.w),n),black=worldPoint(v,...coord(b),n);
+   const r=STONE*v.a*.5;
+   circle(c,pt,r,1.7,'#ffe891');
+   circle(c,pt,r+2,.8,'#ffe891a8');
+   c.setLineDash([3,3]);circle(c,black,r,.98,'#95fff2');c.setLineDash([]);
+   // Leave the board, its coordinates and the centre stone unobscured.
+   // This view already shows the full disk in the actual board plane.
+   const val=v.w<400?'白 '+cell(m.w)+' → 黑 '+cell(b)+' · '+shareLabel(m):
+      '白 '+cell(m.w)+' → 黑 '+cell(b)+'   ·   截面 '+shareLabel(m);
+   const left=n>1?(v.w-(v.w<400?84:152))*.5:v.w*.5;
+   tab(c,v.w>590?v.w*.5:left,22,val,'#ffedb9');
+ }else if(m)waistDetail(c,v,m,time);
  c.restore();
 }
 
+function shareLabel(m){
+ const pct=m.count/m.total*100;
+ return pct<.001?pct.toExponential(1)+'%':(Math.round(pct*10000)/10000).toLocaleString('zh-CN',{maximumFractionDigits:pct<1?4:2})+'%';
+}
 // A local section at the next white ply. The incoming and outgoing
 // diameters are shown in socket units (one full stone each), so the
 // small change is measurable even at the full-tree camera distance.
@@ -4230,11 +4296,10 @@ function waistDetail(c,v,m,time){
  const small=v.w<490;
  const w=small?140:184,h=small?126:154;
  const left=m.x<v.w*.5?v.w-w-11:(small?7:44);
- const top=clamp(m.y-1.04*h,49,v.h-h-14);
+ const top=clamp(m.y-1.04*h,52,v.h-h-(v.directory.pin&&small?68:14));
  const x=left+w*.29,cy=top+h*.51,r=w*.168,d=h*.27;
  const right=left+w*.74;
- const pct=m.count/m.total*100;
- const fraction=pct<.001?pct.toExponential(1)+'%':(Math.round(pct*10000)/10000).toLocaleString('zh-CN',{maximumFractionDigits:pct<1?4:2})+'%';
+ const fraction=shareLabel(m);
  const label='白 '+m.k+' · '+cell(m.w);
  c.save();
  c.lineCap='round';
@@ -4339,18 +4404,13 @@ function filamentColour(k){
  return lightColour[k]=[hsl(0),hsl(8),hsl(4)];
 }
 function buildSections(row){
- // At any level the still-live intervals of a sorted group are adjacent.
- // Cache their coverage and first colour moment for subpixel projection.
+ // Count the paths still present at this level. An ending drops
+ // out only after its own terminal black plane.
  const sections=row.sections=[];
+ let n=0;
  for(let k=row.end;k>=1;k--){
-   let lo=Infinity,hi=0,r=0,g=0,b=0;
-   for(const band of row.bands)if(band.end>=k){
-     const [a,x,y]=filamentColour(band.end),m=band.hi-band.lo;
-     lo=Math.min(lo,band.lo);hi=Math.max(hi,band.hi);
-     r+=a*m;g+=x*m;b+=y*m;
-   }
-   const n=hi-lo;
-   sections[k]={n,dx:(lo+hi-row.count)/2-row.start,red:r/n,green:g/n,blue:b/n};
+   for(const b of row.bands)if(b.end===k)n+=b.hi-b.lo;
+   sections[k]={n};
  }
 }
 class LightBuffer{
@@ -4371,45 +4431,11 @@ class LightBuffer{
    }
    this.length=0;
  }
- // Integrate the intersection of a sloping strip and the pixel rows
- // along its major axis. Its projected normal width is proportional to
- // the count even when it is much narrower than a single device pixel.
- segment(x0,y0,x1,y1,dx,width,r,g,b,k,dk){
-   const {W,H,values,used}=this;
-   x0+=dx;x1+=dx;
-   if(Math.max(x0,x1)<-width||Math.min(x0,x1)>W+width||
-      Math.max(y0,y1)<-width||Math.min(y0,y1)>H+width)return;
-   const vertical=Math.abs(y1-y0)>=Math.abs(x1-x0);
-   let u=vertical?y0:x0,v=vertical?x0:y0,z=vertical?y1:x1,w=vertical?x1:y1;
-   if(z<u){k+=dk;dk=-dk;const tmp=u,q=v;u=z;v=w;z=tmp;w=q}
-   if(z-u<.00001)return;
-   const run=vertical?H:W,cross=vertical?W:H;
-   const slope=(w-v)/(z-u),half=width*.5*Math.sqrt(1+slope*slope);
-   const end=Math.min(run,Math.ceil(z)),start=Math.max(0,Math.floor(u));
-   const increment=vertical?1:W;
-   let count=this.length;
-   for(let j=start;j<end;j++){
-     const a=Math.max(u,j),d=Math.min(z,j+1),cap=d-a;
-     const f=(a+d)*.5-u,p=v+f*slope,ply=k+dk*f/(z-u);
-     const low=p-half,high=p+half;
-     const i0=Math.max(0,Math.floor(low)),i1=Math.min(cross,Math.ceil(high));
-     let q=vertical?j*W+i0:i0*W+j;
-     for(let i=i0;i<i1;i++,q+=increment){
-       const area=cap*(Math.min(high,i+1)-Math.max(low,i));
-       if(area<=0)continue;
-       const offset=q*4;
-       if(!values[offset+3])used[count++]=q;
-       values[offset]+=r*area;values[offset+1]+=g*area;
-       values[offset+2]+=b*area;values[offset+3]+=area;this.height[q]+=ply*area;
-     }
-   }
-   this.length=count;
- }
- paint(c,select,owner,glass=false){
+ paint(c,select,owner){
    const {W,H,values,used,colour}=this;
    let x0=W,x1=0,y0=H,y1=0;
    let active;
-   if(!owner.v.movingCamera&&owner.skip<0){
+   if(!owner.v.movingCamera){
      active=owner.frame;
      if(!active||active.base.length<this.length){
        const n=Math.max(512,Math.ceil(this.length*1.28));
@@ -4422,20 +4448,11 @@ class LightBuffer{
      if(a<=0)continue;
      x0=Math.min(x0,x);x1=Math.max(x1,x);
      y0=Math.min(y0,y);y1=Math.max(y1,y);
-     // A light-transmission curve for the glass, independent of the
-     // geometric coverage stored in values. Tiny luminous lines remain
-     // legible without inserting any extra geometry.
-     const exposure=glass?0:select?22:8.5;
-     const alpha=Math.min(1,(exposure+1)*a/(1+exposure*a));
-     const sparkle=glass?0:Math.min(.35,Math.max(0,a-.42)*.21);
-     const facet=glass?1.015:.89+.17*(x*0.61803398875%1);
-     const t=255*facet/a;
-     const r=Math.min(255,values[i]*t+sparkle*255);
-     const g=Math.min(255,values[i+1]*t+sparkle*255);
-     const b=Math.min(255,values[i+2]*t+sparkle*255);
-     colour[p]=(r|0)|(g<<8)|(b<<16)|(Math.round(alpha*255)<<24);
+     const t=258.825/a;
+     const r=Math.min(255,values[i]*t),g=Math.min(255,values[i+1]*t),b=Math.min(255,values[i+2]*t);
+     colour[p]=(r|0)|(g<<8)|(b<<16)|(Math.min(255,Math.round(a*255))<<24);
      if(active){
-       active.heights[j]=clamp(Math.round(32*(this.height[p]/a+(glass?this.phases[p]*.88:0))),0,36*32);
+       active.heights[j]=clamp(Math.round(32*(this.height[p]/a+this.phases[p]*.88)),0,36*32);
        active.points[j]=p;active.base[j]=colour[p];
      }
    }
@@ -4453,31 +4470,30 @@ class LightBuffer{
    }
  }
 }
-function sliceCurve(path,k,t){
- const a=path[k-1],b=path[k],p=path[Math.max(1,k-2)],q=path[Math.min(path.length-1,k+1)];
- const f=t*t,g=f*t;
- const u=1-2.5*f+1.5*g,v=.5*t+2*f-1.5*g,l=f-.5*t-.5*g,r=.5*(g-f);
- return [u*a[0]+v*b[0]+l*p[0]+r*q[0],u*a[1]+v*b[1]+l*p[1]+r*q[1]];
-}
-const pigment=new LightBuffer();
 class TreeInk{
- constructor(){this.ends=new Float64Array(36);this.total=0;this.buffer=pigment}
- prepare(c,v,ys,plan,left,width,filter=-1,only=null,skip=-1){
-   this.c=c;this.v=v;this.ys=ys;this.plan=plan;this.only=only;this.skip=skip;
+ constructor(){this.ends=new Float64Array(36);this.total=0}
+ prepare(c,v,plan,filter=-1,only=null){
+   this.c=c;this.v=v;this.plan=plan;this.only=only;
    this.total=0;this.ends.fill(0);this.budget=trunkBudget(v,plan);this.paths=[];
    this.unit=this.budget/plan.total;
    for(const row of only?[only]:plan.rows){
-     if(row.w===skip||filter>=0&&Math.floor(row.w/15)!==filter)continue;
+     if(filter>=0&&Math.floor(row.w/15)!==filter)continue;
      if(!row.sections)buildSections(row);
      this.total+=row.count;
      for(const band of row.bands)this.ends[band.end]+=band.hi-band.lo;
-     const path=new Array(row.end+1);
-     for(let k=1;k<=row.end;k++)path[k]=branchPosition(v,plan,row,k);
+     // During a transition no branch is interactive. Project only the
+     // visible fibres. Rebuild the hit index once the camera comes to rest.
+     let path=null;
+     if(!v.movingCamera||only){
+       path=new Array(row.end+1);
+       for(let k=1;k<=row.end;k++)path[k]=branchPosition(v,plan,row,k);
+     }
      this.paths.push({row,path});
    }
    return this;
  }
  render(amount=0){
+   if(!this.only)this.projected=null;
    if(this.v.renderer.active)this.v.renderer.prepare(this,amount);
    if(!this.v.renderer.active)crystalScene(this,amount);
  }
@@ -4534,16 +4550,11 @@ class Comb{
    this.ctx=v.el.querySelector('.liquid').getContext('2d');
    this.skin=layer(1,1);this.ink=this.skin.getContext('2d');
    this.idle=new TreeInk();this.drawn=new TreeInk();
-   this.context=layer(1,1);this.past=new TreeInk();
    this.last='';this.t=0;this.shift=0;this.velocity=0;
    this.pickKey='';this.meaning='';this.count=0;this.endMark=0;this.remembered=0;
    this.legendKey='';this.cap=null;
  }
  side(){return this.v.directory.enabled()}
- sideX(w,s=this.v.s){
-   const p=filamentPlan(s),row=p.byW.get(w);
-   return (branchPosition(this.v,p,row,row.end)[0]-this.v.hx)/this.v.a+this.v.cx;
- }
  setReadout(s,tag,w,number){
    const total=number??terminalCount(boardShape(s));
    const key=positionKey(s)+'/'+tag+'/'+total;
@@ -4578,8 +4589,7 @@ class Comb{
      const value={w,s,n,path,white:path[1],black:path[2],width:count*unit,lng:end,profile:row.profile,bands};
      rows.push(value);
      for(const b of bands){
-       const dx=0;
-       v.hits.push({parent:s,w,ply:b.end,leaf:true,aggregate:b.end>n+2,amount:b.hi-b.lo,x:lane[b.end][0]+dx,y:lane[b.end][1],rad:2.7});
+       v.hits.push({parent:s,w,ply:b.end,leaf:true,aggregate:b.end>n+2,amount:b.hi-b.lo,x:lane[b.end][0],y:lane[b.end][1],rad:2.7});
      }
    }
    return layout;
@@ -4589,16 +4599,9 @@ class Comb{
    if(this.skin.width!==dst.width||this.skin.height!==dst.height){
      this.skin.width=dst.width;this.skin.height=dst.height;
    }
-   const ys=this.ys=Array.from({length:36},(_,i)=>v.project(0,0,i)[1]);
+   this.ys=Array.from({length:36},(_,i)=>v.project(0,0,i)[1]);
    this.last='';this.backgroundKey='';
-   v.anchors=v.tween?.type==='join'&&v.pose!=='sideways'?Array.from({length:36},(_,k)=>ownerAt(v,filamentPlan(v.s),k)):null;
-   if(v.s.parent&&!v.movingCamera){
-     const back=this.context;
-     if(back.width!==dst.width||back.height!==dst.height){
-       back.width=dst.width;back.height=dst.height;
-     }
-
-   }
+   v.anchors=v.tween?.type==='join'?Array.from({length:36},(_,k)=>ownerAt(v,filamentPlan(v.s),k)):null;
    this.rest(v.s);
    this.worldPaths=this.idle.paths;
    return this.branchIndex(v.s,this.idle);
@@ -4608,13 +4611,14 @@ class Comb{
    const row=eq(s,v.s)?v.row:-1;
    const key=positionKey(s)+'/'+row;
    if(this.backgroundKey!==key){
-     this.idle.prepare(v.base,v,this.ys,filamentPlan(s),0,0,row).render();
+     this.idle.prepare(v.base,v,filamentPlan(s),row).render();
      this.backgroundKey=key;
    }
  }
- // Intersect the viewing ray with the actual projected lines. At a
- // crossing pick a front-facing segment. Exclude every finished band.
- ray(x,y,radius=3.25,ply=0){
+ // Screen-space broad phase uses each volume's changing radius.
+ // Depth orders overlaps. Resolve the selected section against that
+ // branch's rendered fibres so the caption identifies a real ending.
+ ray(x,y,radius=3.25){
    const v=this.v,plan=filamentPlan(v.s);
    if(v.top){
      const x0=(x-v.hx)/v.a+v.cx,y0=(y-v.hy)/v.a+v.cy;
@@ -4625,33 +4629,32 @@ class Comb{
      if(!row||v.row>=0&&v.row!==b+7)return;
      return {bin:row.bands.find(b=>b.end===row.end),k:plan.n+1,depth:0};
    }
-   const flat=false;
-   const unit=flat?trunkBudget(v,plan)/plan.total:0;
    let best,score=Infinity;
+   const edge=radius+v.a*STONE*.5;
    for(const {row,path} of this.worldPaths||[]){
-     const mid=row.start+row.count/2,edge=radius+(flat?unit*row.count*.5:v.a*.45);
-     for(let j=ply||plan.n+1;j<=(ply||row.end);j++){
-       if(j>row.end||j<=plan.n)continue;
-       const a=path[ply?j:j-1],b=path[j];
-       if(x<Math.min(a[0],b[0])-edge||x>Math.max(a[0],b[0])+edge)continue;
-       if(!ply&&(y<Math.min(a[1],b[1])-edge||y>Math.max(a[1],b[1])+edge))continue;
+     if(!path)continue;
+     for(let j=plan.n+1;j<=row.end;j++){
+       const a=path[j-1],b=path[j];
+       if(x<Math.min(a[0],b[0])-edge||x>Math.max(a[0],b[0])+edge||
+          y<Math.min(a[1],b[1])-edge||y>Math.max(a[1],b[1])+edge)continue;
        const dx=b[0]-a[0],dy=b[1]-a[1],den=dx*dx+dy*dy;
-       for(const bin of row.bands){
-         if(bin.end<j)continue;
-         const offset=unit*((bin.hi+bin.lo)*.5-mid);
-         const f=ply?1:clamp(((x-a[0]-offset)*dx+(y-a[1])*dy)/(den||1),0,1);
-         const u=x-a[0]-dx*f-offset,t=ply?0:y-a[1]-dy*f;
-         const d=Math.max(0,Math.hypot(u,t)-(flat?(bin.hi-bin.lo)*unit*.5:branchRadius(v,plan,row,j)));
-         if(d>radius)continue;
-         const depth=mix(a[2],b[2],f);
-         const e=d-depth*.004+Math.abs(u)*.001;
-         if(e<score){score=e;best={bin,k:ply||Math.max(plan.n+1,j-Number(f<.5)),depth}}
+       const f=clamp(((x-a[0])*dx+(y-a[1])*dy)/(den||1),0,1);
+       const u=x-a[0]-dx*f,t=y-a[1]-dy*f,k=j-1+f;
+       const r=branchRadius(v,plan,row,k);
+       const dist=Math.hypot(u,t),d=Math.max(0,dist-r);
+       if(d>radius)continue;
+       const depth=mix(a[2],b[2],f);
+       const e=d-depth*.004+dist*.0006;
+       if(e<score){
+         score=e;best={row,k,depth};
        }
      }
    }
-   return best;
+   if(!best)return;
+   const {row,k,depth}=best;
+   const bin=nearestEnd(this.idle,row,k,x,y)||row.bands.find(b=>b.end===row.end);
+   return {bin,k:Math.max(plan.n+1,Math.round(k)),depth};
  }
- atThread(x,k,slop=0){return this.ray(x,0,slop,k)?.bin}
 
  // A label, separate from the data pixels, lets a reader inspect even
  // the rarest endings without artificially widening any thread.
@@ -4720,7 +4723,6 @@ class Comb{
    const tag=d.ply||base.q.length;
    this.setReadout(s,tag,w,row?row.count:this.idle.total);
    const dt=clamp((time-this.t)*.001,0,.04);this.t=time;
-   const ys=this.ys;
    if(!row){
      this.describe(this.idle,this.backgroundKey,base.finish);
      this.marker=null;
@@ -4745,7 +4747,7 @@ class Comb{
    if(v.base.canvas.style.opacity!=='0.125')v.base.canvas.style.opacity='.125';
    const stamp=key+'|'+v.mark;
    if(this.last!==stamp){
-     this.drawn.prepare(this.ink,v,ys,this.idle.plan,0,0,-1,row);
+     this.drawn.prepare(this.ink,v,this.idle.plan,-1,row);
      this.last=stamp;this.drawKey='';
    }
    const p=Math.round(this.shift*500);
@@ -4818,22 +4820,22 @@ function gatherAt(plan,row,ply,amount=1){
  const d=1-Math.abs(ply-(plan.n+1));
  return mix(1,Math.sqrt(row.count/plan.total),ease3(d)*amount);
 }
-function viewBasis(ink,amount,steps=2){
- const {v,plan,only}=ink,px=ink.c.canvas.width/v.w,py=ink.c.canvas.height/v.h;
+function viewBasis(ink,amount,steps=2,target=ink.c){
+ const {v,plan,only}=ink,px=target.canvas.width/v.w,py=target.canvas.height/v.h;
  const by=v.by,ay=v.ay,bx=v.bx,ax=v.ax;
  const end=plan.s.finish;
- const basis=[],side=false;
+ const basis=[];
  const span=end-plan.n,n=plan.n;
  const slices=Math.max(steps,Math.ceil(steps*35/span));
  const put=k=>{
    const u=clamp((k-n)/plan.spread,0,1);
-   const rot=side?0:.085*Math.sin(TAU*u)*Math.sin(Math.PI*u);
+   const rot=.085*Math.sin(TAU*u)*Math.sin(Math.PI*u);
    const co=Math.cos(rot),si=Math.sin(rot);
    const a=bx*co-ax*si,b=bx*si+ax*co;
    const owner=ownerAt(v,plan,k);
    const origin=worldPoint(v,owner?owner[0]:0,owner?owner[1]:0,k);
    const r=pitchAt(plan,k)*v.a*(owner?owner[2]:1);
-   const size=(side?BOARD_SPAN/224:STONE)*r*px;
+   const size=STONE*r*px;
    const factor=gatherAt(plan,only,k,amount);
    basis.push({k,x:origin[0]*px,y:origin[1]*py,z:origin[2]*v.a*px,
      xx:r*a*px,xz:-r*b*px,yx:r*b*by*py,yz:r*a*by*py,zx:r*b*ay*px,zz:r*a*ay*px,
@@ -4844,7 +4846,7 @@ function viewBasis(ink,amount,steps=2){
    const N=k<n?1:Math.min(48,Math.max(k<n+2&&only?12:1,slices));
    for(let i=1;i<=N;i++)put(k+i/N);
  }
- return {basis,px,py,side};
+ return {basis,px,py};
 }
 function travelRays(row){
  if(row.travel)return row.travel;
@@ -4855,47 +4857,65 @@ function travelRays(row){
  });
 }
 
+// The projected disk fits in the square of side diameter. If all
+// vertices stay on the same side of the screen, no segment intersects.
+function inWindow(row,basis,W,H){
+ let sides=15;
+ for(const p of basis){
+   if(p.k>row.end)break;
+   const x=p.x+p.xx*row.x+p.xz*row.z,y=p.y+p.yx*row.x+p.yz*row.z;
+   const r=p.diameter*.52+4;
+   sides&=(x<-r?1:x>W+r?2:0)|(y<-r?4:y>H+r?8:0);
+   if(!sides)return true;
+ }
+ return false;
+}
+function nearestEnd(ink,row,k,mx,my){
+ const record=ink.projected;
+ if(!record||row.bands.length===1)return row.bands[0];
+ const {basis,px,py}=record.view;
+ const radius=.5*STONE;
+ let closest=Infinity,bin=null;
+ for(const f of samplesFor(row,record.goal).list){
+   if(f.end<k-.55)continue;
+   const x=row.x+f.x*radius,z=row.z+f.z*radius;
+   let u,t;
+   for(const a of basis){
+     if(a.k<k-1.75)continue;
+     if(a.k>k+1.75||a.k>f.end)break;
+     const s=(a.x+a.xx*x+a.xz*z)/px-mx,b=(a.y+a.yx*x+a.yz*z)/py-my;
+     if(u!==undefined){
+       const dx=s-u,dy=b-t;
+       const q=clamp(-(u*dx+t*dy)/(dx*dx+dy*dy||1),0,1);
+       const d=(u+q*dx)**2+(t+q*dy)**2;
+       if(d<closest){closest=d;bin=f.bin}
+     }
+     u=s;t=b;
+   }
+ }
+ return bin;
+}
+
 ;
 // Coordinates use the distance between two neighbouring intersections.
 // A whole child board (A through O plus two half stones) has exactly
 // the diameter of the selected socket before expanding into local units.
 const STONE=.90, BOARD_SPAN=14+STONE, CHILD_SCALE=STONE/BOARD_SPAN;
-const STEM=STONE*.5, SIDE_BUDGET=7.9;
 function carve(plan){
  if(plan.carved)return;
  let maximum=0;
  for(const row of plan.rows){
    const [x,z]=coord(row.w);
-   row.x=x;row.z=z;row.r=Math.max(Math.abs(x),Math.abs(z));
-   row.midAngle=Math.atan2(z,x);row.mass=row.count/plan.total;
+   row.x=x;row.z=z;
    maximum=Math.max(maximum,row.count);
-   // Every unselected socket has the same envelope. Mass only divides
-   // space inside it into its actual terminal classes.
-   for(const bin of row.bands){
-     const count=bin.hi-bin.lo;
-     const t=(bin.lo-row.start+count*.5)/row.count;
-     const angle=TAU*t+row.midAngle;
-     bin.mass=count/plan.total;
-     bin.local=count/row.count;
-     bin.u=t-.5;
-     const scale=(1-Math.sqrt(bin.local))*.94;
-     bin.x=scale*Math.cos(angle);bin.z=scale*Math.sin(angle);
-   }
  }
  plan.maximum=maximum;plan.final=maximum===1;
  plan.spread=Math.max(2,Math.min(13,...plan.bands.map(b=>b.end-plan.n)));
- plan.unitRadius=STEM;
  plan.carved=true;
 }
 function trunkBudget(v,p=filamentPlan(v.s)){
  carve(p);
  return v.a*STONE;
-}
-// The pulled (compacted) cross-section uses a common area per physical
-// history across siblings. The surviving count steps down only on a win.
-function threadDiameter(v,p){return v.a*STONE/Math.sqrt(p.total)}
-function compactDiameter(v,p,row,k){
- return threadDiameter(v,p)*Math.sqrt(row.sections[Math.min(k,row.end)].n);
 }
 function pitchAt(p,k){
  // One common coordinate transform for the entire ply keeps the row
@@ -4904,24 +4924,23 @@ function pitchAt(p,k){
  return mix(CHILD_SCALE,1,unfold);
 }
 function branchRadius(v,p,row,k){return v.a*STONE*.5*pitchAt(p,k)}
-function pillar(plan,row,k,bin){
+function pillar(plan,row,k){
  const span=plan.spread;
  const u=clamp((k-plan.n)/span,0,1);
  const pitch=pitchAt(plan,k);
  const a=.085*Math.sin(TAU*u)*Math.sin(Math.PI*u);
  const co=Math.cos(a),si=Math.sin(a);
- const x=row.x+(bin?bin.x*STONE*.5:0),z=row.z+(bin?bin.z*STONE*.5:0);
+ const x=row.x,z=row.z;
  return [pitch*(x*co-z*si),pitch*(z*co+x*si)];
 }
-function positions(plan,row,bin=null){
- const source=bin||row;
- if(source.points)return source.points;
- const end=source.end,points=new Float32Array((end+1)*2);
+function positions(plan,row){
+ if(row.points)return row.points;
+ const end=row.end,points=new Float32Array((end+1)*2);
  for(let k=1;k<=end;k++){
-   const [x,z]=pillar(plan,row,k,bin);
+   const [x,z]=pillar(plan,row,k);
    points[k*2]=x;points[k*2+1]=z;
  }
- source.points=points;
+ row.points=points;
  return points;
 }
 function childCoordinates(plan,row,k,x,z){
@@ -5088,25 +5107,31 @@ function seal(b,x,y,z,r,depth,rgb,k){
    }
  }
 }
-let crystalBuffer;
+let crystalBuffer,travelBuffer;
 function crystalScene(ink,amount){
  const {v,plan,only,c}=ink;
  if(only)ink.markerPath=ink.paths[0].path;
- const buffer=crystalBuffer??=new CrystalBuffer();
  const quick=v.movingCamera&&!only;
- const {basis,side,px}=viewBasis(ink,amount,quick?1:2);
- buffer.begin(c);
+ // Limit the fallback's fill rate only while the camera is moving.
+ // The normal pixel grid and interaction geometry are never rescaled.
+ const target=quick?motionRaster(c,ink):c;
+ const buffer=quick?(travelBuffer??=new CrystalBuffer()):(crystalBuffer??=new CrystalBuffer());
+ const view=viewBasis(ink,amount,quick?1:2,target);
+ const {basis,px}=view;
+ buffer.begin(target);
  const goal=resolutionFor(v,false,quick);
+ if(!quick&&!only)ink.projected={view,goal};
  let physical=0;
  const caps=[];
  for(const {row} of ink.paths){
-   const x0=side?ringOrder(row.w)*BOARD_SPAN/224:row.x,z0=side?0:row.z;
-   const single=row.count===1&&!side;
+   const x0=row.x,z0=row.z;
+   const single=row.count===1;
+   if(!only&&!inWindow(row,basis,buffer.W,buffer.H))continue;
    const samples=quick&&!single?travelRays(row):samplesFor(row,goal).list;
    for(const ray of samples){
      const {end,tag,opacity,rgb}=ray;
      const phase=(tag-.5)*1.29;
-     const dx=ray.x*(side?BOARD_SPAN/224:STONE)*.5,dz=ray.z*(side?0:STONE)*.5;
+     const dx=ray.x*STONE*.5,dz=ray.z*STONE*.5;
      let X=0,Y=0,Z=0,R=0,k=1;
      const tint=.74+.23*tag,gleam=Math.pow(1-Math.abs(.44-tag)*1.46,8)*.31;
      const r=rgb[0]*tint+gleam,g=rgb[1]*tint+gleam,b=rgb[2]*tint+gleam;
@@ -5134,8 +5159,23 @@ function crystalScene(ink,amount){
    }
  }
  for(const q of caps)seal(buffer,...q);
- buffer.paint(c,!!only,ink,true);
+ buffer.paint(target,!!only,ink);
+ if(target!==c){
+   c.setTransform(1,0,0,1,0,0);
+   c.clearRect(0,0,c.canvas.width,c.canvas.height);
+   c.drawImage(target.canvas,0,0,c.canvas.width,c.canvas.height);
+ }
  ink.sampleCount=physical;ink.caps=caps;
+}
+
+function motionRaster(c,ink){
+ const {width:w,height:h}=c.canvas;
+ const q=Math.min(1,Math.sqrt(132000/(w*h)));
+ if(q>.956)return c;
+ const W=Math.round(w*q),H=Math.round(h*q);
+ let image=ink.motionRaster;
+ if(!image||image.width!==W||image.height!==H)image=ink.motionRaster=layer(W,H);
+ return image.getContext('2d');
 }
 
 ;
@@ -5362,7 +5402,8 @@ class FilamentRenderer{
    const selected=!!ink.only,slot=Number(selected);
    const target=this.target(slot);
    const quick=v.movingCamera&&!selected;
-   const {basis,px}=viewBasis(ink,amount,quick?1:2);
+   const view=viewBasis(ink,amount,quick?1:2);
+   const {basis,px}=view;
    if(basis.length>512)throw Error('Basis table overflow');
    const last=new Int32Array(36);
    let horizon=1;
@@ -5374,10 +5415,12 @@ class FilamentRenderer{
      horizon=Math.max(horizon,Math.abs(p.z)+10.6*(Math.abs(p.zx)+Math.abs(p.zz)));
    }
    const goal=quick?12:Math.min(176,Math.max(36,resolutionFor(v)*2));
+   if(!quick&&!selected)ink.projected={view,goal};
    let arr=this.rays,len=0,count=0;
    const order=ink.paths.slice().sort((a,b)=>
      v.ay*((a.row.x-b.row.x)*v.ax+(a.row.z-b.row.z)*v.bx));
    for(const {row} of order){
+     if(!selected&&!inWindow(row,basis,this.w,this.h))continue;
      const samples=samplesFor(row,goal).list;
      const extra=12*samples.length;
      if(len+extra>=arr.length){
@@ -5493,7 +5536,10 @@ class DepthView extends Camera{
      this.dragPan=!this.dragPan;btnState($('dragMode'),this.dragPan);
      $('dragMode').lastChild.textContent=this.dragPan?'平移':'旋转';
    };
-   $('upLayer').onpointerdown=e=>e.stopPropagation();
+   for(const button of [$('upLayer'),$('resumeHere')]){
+     for(const e of ['pointerdown','pointermove'])button.addEventListener(e,evt=>evt.stopPropagation());
+   }
+   $('resumeHere').onclick=()=>{this.locate();this.el.focus({preventScroll:true})};
    $('upLayer').onclick=()=>{if(this.s.parent)this.show(this.s.parent,true)};
    this.el.addEventListener('wheel',e=>{
      this.busy=true;clearTimeout(this.busyTimer);
@@ -5572,15 +5618,21 @@ class DepthView extends Camera{
    else if(this.s.parent&&!includesPath(this.s,state))this.fit();
    // A board move changes only the active path. Camera, expanded
    // neighbours and world coordinates are independent of board history.
-   this.mark='';this.focus=null;invalidate(this);
+   this.refresh();
  }
- zoomText(){return (this.s.parent?'层'+this.s.q.length+' · ':'')+pctText(this.z)}
+ zoomText(){return (this.s.parent&&this.w>=480?'层'+this.s.q.length+' · ':'')+pctText(this.z)}
  refresh(){
    this.mark='';this.focus=null;
    $('rowCut').value=String(this.row);
    for(const p of Object.keys(presets3))btnState($(p),this.pose===p||this.pose==='free'&&p==='oblique');
+   const browsing=!eq(this.s,state.term||half?state.parent:state);
+   $('resumeHere').hidden=!browsing;
+   if(browsing)$('resumeHere').lastElementChild.textContent=state.term?'回到终局':half?'回到当前手':'回到本局选点';
    $('upLayer').hidden=!this.s.parent;
-   if(this.s.parent)$('upLayer').innerHTML=icon('undo')+'上一级 · '+(this.s.q.length-2)+' 手';
+   if(this.s.parent){
+     $('upLayer').innerHTML=icon('undo')+'上一级<span> · '+(this.s.q.length-2)+' 手</span>';
+     $('upLayer').title='回看第 '+(this.s.q.length-2)+' 手，保留当前棋序';
+   }
    invalidate(this);
  }
  orient(pose){
@@ -5619,7 +5671,7 @@ class DepthView extends Camera{
  camera(){
    this.ax=Math.sin(this.yaw);this.bx=Math.cos(this.yaw);
    this.ay=Math.sin(this.tilt);this.by=Math.cos(this.tilt);
-   if(this.directory.enabled()){
+   {
      // The model has three physical axes. Every orbit rotates both the
      // board planes and the fibres about the active subtree. Pan is in
      // screen coordinates and the zoom factor is uniform in all axes.
@@ -5628,9 +5680,11 @@ class DepthView extends Camera{
      const plan=filamentPlan(this.s);carve(plan);
      const pitch=Math.max(1,Math.min(room/24.95,(this.h-45)/24));
      const aerial=ease3((this.by-.60)/.4);
-     const square=Math.min((this.w-48)/16.6,(this.h-59)/16.6);
+     // Reserve the axis labels and a fixed confirmation strip even
+     // before a move is pinned. A click never shifts its own target.
+     const square=Math.max(1,Math.min((this.w-45)/16.45,(this.h-108)/16.2));
      this.unit=plan.final?this.stone/STONE:mix(pitch,square,aerial);
-     this.a=this.scale();this.hx=this.w*.5+7;this.hy=this.h*.5;
+     this.a=this.scale();this.hx=this.w*.5+7;this.hy=this.h*.5-16*aerial;
      const span=Math.max(2,(this.h-62-this.unit*4.32)/(this.s.finish-this.s.q.length));
      this.rise=span*this.vZoom/this.unit;
      if(this.tween?.type==='join'){
@@ -5657,14 +5711,7 @@ class DepthView extends Camera{
  anchor(){return [this.hx,this.hy]}
  zoom(x,y,k){
    this.camera();
-   if(this.comb.side()){
-     if(this.directory.ply&&!this.directory.pin)this.directory.close();
-     const prev=this.scale();
-     this.z=clamp(this.z*k,this.low,this.high);
-     const shift=1/prev-1/this.scale();
-     this.cx+=(x-this.hx)*shift;this.cy+=(y-this.hy)*shift;
-     this.normalize();invalidate(this);return;
-   }
+   if(this.directory.ply&&!this.directory.pin)this.directory.close();
    const prev=this.scale();
    this.z=clamp(this.z*k,this.low,this.high);
    const shift=1/prev-1/this.scale();
@@ -5688,7 +5735,7 @@ class DepthView extends Camera{
    if(top){
      if(this.pose==='overhead'){
        for(let i=-7;i<=7;i++){
-         type3(c,at(i,7.98,1),String.fromCharCode(72+i),12,'#d2ecff');
+         type3(c,at(i,7.97,1),String.fromCharCode(72+i),12,'#d2ecff');
          type3(c,at(-8.0,i,1),8-i,12,'#add5f0');
        }
      }
@@ -5744,7 +5791,7 @@ class DepthView extends Camera{
    $('treePos').textContent=this.s.parent?(name||'第 '+n+' 手')+' · '+movePair(this.s):'黑 1 · H8';
    $('branchInfo').textContent=this.row<0?d.xs.length+' 个白应':
       d.xs.filter(w=>Math.floor(w/15)===this.row).length+' / '+d.xs.length+' 个白应';
-   $('heightKey').textContent=matchMedia('(pointer:coarse)').matches?'轻点预览 · 再点进入':'单击预览 · 双击进入';
+   $('heightKey').textContent=!$('resumeHere').hidden?'回看中 · 定位后继续':matchMedia('(pointer:coarse)').matches?'轻点预览 · 再点进入':'单击预览 · 双击进入';
    displayLegend(this.s);
  }
  draw(time){
@@ -5847,7 +5894,7 @@ function readMove(w){
  $('deadline').textContent='原谱 '+n+' + '+(end-n)+' = '+end+' 手';
 }
 function hoverCell(i){
- if(!ready)return;
+ if(!ready||spatial&&volume?.directory.pin)return;
  if(hoverBoard>=0){
    grid[hoverBoard].classList.remove('ghost');
    const response=game.distribution(state).bs[hoverBoard];
@@ -5935,6 +5982,11 @@ function renderBoard(newMove=-1){
  $('numberText').textContent=remaining&&numbers?'最多剩余':'原谱最长';
  updateNotice();renderTrack();
  if(ready)reviewFor(state);
+ const pinned=volume?.directory;
+ if(spatial&&pinned?.pin&&pinned.anchor===state&&pinned.current()){
+   pointAtBoard(childOf(state,pinned.w));
+   $('pickerPrompt').textContent='已选中，确认后落子';
+ }
 }
 function stopDemo(){
  if(automatic!=null)clearTimeout(automatic);
@@ -5985,7 +6037,7 @@ function activate(item){
    const here=graph.lines.find(r=>eq(r.s,state.parent||state)),row=here?.rows.find(r=>r.w===state.ws.at(-1));
    if(row&&item.y!=null)graph.cy=row.y-(item.y-graph.h*.5)/graph.z;
  }
- if(item.from===front)goToGame('art');
+ if(item.from===front)goToGame('volume');
 }
 function resetGame(){newPosition(game.root);front.fit()}
 function runDemo(){
@@ -6306,7 +6358,7 @@ function bindPage(){
  $('explore').onclick=()=>goToGame('graph');
  for(const b of document.querySelectorAll('[data-open]')){
    const p=parseMove(b.dataset.open);
-   b.onclick=()=>{newPosition(childOf(game.root,p).s);goToGame('art')};
+   b.onclick=()=>{newPosition(childOf(game.root,p).s);goToGame('volume')};
    b.onpointerenter=e=>{
      if(!ready||e.pointerType==='touch')return;
      const n=childOf(game.root,p).s;
@@ -6394,10 +6446,21 @@ async function initialise(){
  if(!front.showing&&$('hero').getBoundingClientRect().bottom<0)$('waiting').hidden=true;
  if(window.requestIdleCallback)requestIdleCallback(()=>{if(window.Worker)startTiles()},{timeout:1250});
  const params=new URLSearchParams(location.search);
- const s=params.get('moves');
+ const s=params.get('moves'),pick=params.get('select');
  if(!s&&params.get('case')==='o10')loadCase();
  if(s)try{const [g,cut]=parseLine(s);numbers=params.has('counts');newPosition(g,cut);goToGame(params.get('view')||'volume');
-   if(params.has('review')&&!cut&&!g.term)startReview();}catch(e){notify(e.message)}
+   if(params.has('review')&&!cut&&!g.term)startReview();}catch(e){notify(e.message);requestRedraw();return}
+ // A link may pin the *next* move for inspection. Only a user's explicit
+ // confirmation plays it. Never infer a response from the URL.
+ if(pick&&spatial){
+   try{
+     const w=parseMove(pick.toUpperCase());
+     if(!s)goToGame('volume');
+     volume.orient('overhead');
+     if(!volume.directory.previewMove(w))notify('这个局面不能选择该点。');
+     if(matchMedia('(max-width:790px)').matches)$('panel').scrollIntoView({behavior:'instant',block:'center'});
+   }catch(e){notify(e.message)}
+ }
  requestRedraw();
 }
 document.addEventListener('DOMContentLoaded',()=>{
