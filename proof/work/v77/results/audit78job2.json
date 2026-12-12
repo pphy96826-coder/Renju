@@ -1,0 +1,110 @@
+{
+  "absolute_bound": 35,
+  "claims": 2,
+  "complete": false,
+  "decisions": 199597,
+  "depths": {
+    "70527e72": 35,
+    "70607eaa": 29
+  },
+  "format": "seven-v77",
+  "hist": {
+    "3": 147280,
+    "5": 12823,
+    "7": 15933,
+    "9": 14620,
+    "11": 4346,
+    "13": 598,
+    "15": 261,
+    "17": 2078,
+    "19": 322
+  },
+  "reachable": {
+    "implicit": 51583,
+    "leaves": 198261,
+    "transpositions": 25772,
+    "upper": 1336,
+    "white": 276950
+  },
+  "remaining": {
+    "70527e72": 31,
+    "70607eaa": 25
+  },
+  "roots": {
+    "F10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "705072",
+      "proved": 0
+    },
+    "G10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70517f",
+      "proved": 0
+    },
+    "G11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "704262",
+      "proved": 0
+    },
+    "G9": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "70607e",
+      "proved": 1
+    },
+    "H10": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "70527e",
+      "proved": 1
+    },
+    "H11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70438e",
+      "proved": 0
+    },
+    "H9": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "706162",
+      "proved": 0
+    }
+  },
+  "seconds": 7.179,
+  "sha256": "8a73e3bfc79ca7e9246816e75455116a8fd20d0dcfe243a3fb1819c1baedc0c5",
+  "sources": {
+    "broad": 2,
+    "old": 39,
+    "optse": 1,
+    "pass-H10": 2130,
+    "patch1": 4,
+    "patchb": 8,
+    "primary": 1,
+    "t78": 216,
+    "t78b": 438,
+    "t78c": 1949,
+    "triangle": 218,
+    "v75-child": 1282,
+    "v75-deep": 1950,
+    "v75-leaf-short": 1583,
+    "v75-sweep": 2456,
+    "v75-transfer": 7137,
+    "v75-vcf": 180138,
+    "wavee": 45
+  },
+  "tactical": {
+    "forced": 4158097,
+    "full": 137273,
+    "implicit": 6621221967,
+    "leaves": 198261,
+    "nodes": 32635990,
+    "passes": 32635990,
+    "upper": 1336,
+    "white": 6653659696
+  },
+  "unused": 0
+}

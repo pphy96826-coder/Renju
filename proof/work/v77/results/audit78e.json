@@ -1,0 +1,117 @@
+{
+  "absolute_bound": 31,
+  "claims": 3,
+  "complete": false,
+  "decisions": 2615,
+  "depths": {
+    "70527e8d": 27,
+    "70527e9c": 27,
+    "70607e8a": 31
+  },
+  "format": "seven-v77",
+  "hist": {
+    "3": 868,
+    "13": 1,
+    "15": 216,
+    "17": 1440,
+    "19": 76
+  },
+  "reachable": {
+    "implicit": 430,
+    "leaves": 2601,
+    "upper": 14,
+    "white": 3042
+  },
+  "remaining": {
+    "70527e8d": 23,
+    "70527e9c": 23,
+    "70607e8a": 27
+  },
+  "roots": {
+    "F10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "705072",
+      "proved": 0
+    },
+    "G10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70517f",
+      "proved": 0
+    },
+    "G11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "704262",
+      "proved": 0
+    },
+    "G9": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "70607e",
+      "proved": 1
+    },
+    "H10": {
+      "complete": false,
+      "missing": 220,
+      "prefix": "70527e",
+      "proved": 2
+    },
+    "H11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70438e",
+      "proved": 0
+    },
+    "H9": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "706162",
+      "proved": 0
+    }
+  },
+  "seconds": 7.823,
+  "sha256": "0fc175ff9c4590cd3620c51cf789f549ce3d81ccec0a5a84ca97702fe8a5aa6d",
+  "sources": {
+    "broad": 2,
+    "optsb781": 1,
+    "optsb783": 2,
+    "optsb785": 6,
+    "optslive2": 2,
+    "optslive4": 2,
+    "optsp780": 1,
+    "pass-H10": 2,
+    "patchb781": 2,
+    "patchb783": 2,
+    "patchb785": 16,
+    "patchlive4": 1,
+    "patchp780": 1,
+    "patchsamplep780": 6,
+    "wavea": 1,
+    "waveb781": 215,
+    "waveb783": 207,
+    "waveb785": 1278,
+    "wavee": 24,
+    "waveg11r0": 1,
+    "waveg11r1": 1,
+    "wavelive0": 1,
+    "wavelive1": 2,
+    "wavelive2": 414,
+    "wavelive3": 4,
+    "wavelive4": 216,
+    "wavep780": 204,
+    "wavez4": 1
+  },
+  "tactical": {
+    "forced": 186668,
+    "full": 42937,
+    "implicit": 1869700569,
+    "leaves": 2601,
+    "nodes": 9120446,
+    "passes": 9120446,
+    "upper": 14,
+    "white": 1878818414
+  },
+  "unused": 0
+}

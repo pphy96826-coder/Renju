@@ -1,0 +1,106 @@
+{
+  "absolute_bound": 33,
+  "claims": 1,
+  "complete": false,
+  "decisions": 3416,
+  "depths": {
+    "70607e9b": 33
+  },
+  "format": "seven-v77",
+  "hist": {
+    "3": 2095,
+    "5": 4,
+    "7": 1,
+    "9": 392,
+    "11": 214,
+    "13": 11,
+    "15": 367,
+    "17": 106,
+    "19": 208
+  },
+  "reachable": {
+    "implicit": 432,
+    "leaves": 3398,
+    "transpositions": 7,
+    "upper": 18,
+    "white": 3854
+  },
+  "remaining": {
+    "70607e9b": 29
+  },
+  "roots": {
+    "F10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "705072",
+      "proved": 0
+    },
+    "G10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70517f",
+      "proved": 0
+    },
+    "G11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "704262",
+      "proved": 0
+    },
+    "G9": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "70607e",
+      "proved": 1
+    },
+    "H10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70527e",
+      "proved": 0
+    },
+    "H11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70438e",
+      "proved": 0
+    },
+    "H9": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "706162",
+      "proved": 0
+    }
+  },
+  "seconds": 2.816,
+  "sha256": "fb8309a42564800d156567c16651aae38404984e143e7c8d415f1c79eead5b73",
+  "sources": {
+    "optsb781": 1,
+    "optslive2": 1,
+    "optslive4": 2,
+    "optsround78_4_0": 1,
+    "patchlive4": 3,
+    "patchround78_4_0": 2,
+    "t78b": 855,
+    "t78c": 1694,
+    "waveb781": 213,
+    "wavee": 17,
+    "wavelive0": 1,
+    "wavelive1": 2,
+    "wavelive2": 200,
+    "wavelive4": 211,
+    "waveround78_4_0": 212,
+    "wavez0": 1
+  },
+  "tactical": {
+    "forced": 103596,
+    "full": 18748,
+    "implicit": 814923168,
+    "leaves": 3398,
+    "nodes": 3991700,
+    "passes": 3991700,
+    "upper": 18,
+    "white": 818911470
+  },
+  "unused": 0
+}

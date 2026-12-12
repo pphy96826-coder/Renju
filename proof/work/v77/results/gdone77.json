@@ -1,0 +1,114 @@
+{
+  "absolute_bound": 35,
+  "claims": 3,
+  "complete": false,
+  "decisions": 38741,
+  "depths": {
+    "70607e36": 29,
+    "70607e56": 29,
+    "70607e7d": 35
+  },
+  "format": "seven-v77",
+  "hist": {
+    "3": 34059,
+    "5": 690,
+    "7": 1132,
+    "9": 861,
+    "11": 537,
+    "13": 29,
+    "17": 934,
+    "19": 263
+  },
+  "reachable": {
+    "implicit": 4285,
+    "leaves": 38505,
+    "transpositions": 6079,
+    "upper": 236,
+    "white": 49102
+  },
+  "remaining": {
+    "70607e36": 25,
+    "70607e56": 25,
+    "70607e7d": 31
+  },
+  "roots": {
+    "F10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "705072",
+      "proved": 0
+    },
+    "G10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70517f",
+      "proved": 0
+    },
+    "G11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "704262",
+      "proved": 0
+    },
+    "G9": {
+      "complete": false,
+      "missing": 219,
+      "prefix": "70607e",
+      "proved": 3
+    },
+    "H10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70527e",
+      "proved": 0
+    },
+    "H11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70438e",
+      "proved": 0
+    },
+    "H9": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "706162",
+      "proved": 0
+    }
+  },
+  "seconds": 15.305,
+  "sha256": "47bbf408265645fe94a6aeb33c33d2ec7238d523fec1bc905fe843b4fa4cc215",
+  "sources": {
+    "improvepatch": 2,
+    "old": 6,
+    "optsa": 3,
+    "optsfocus": 3,
+    "optsg11r0": 2,
+    "optsg11r1": 1,
+    "pass-G9": 323,
+    "patch-samplec": 5,
+    "patch1": 3,
+    "patchfocus": 8,
+    "patchg11r0": 6,
+    "v75-child": 221,
+    "v75-deep": 124,
+    "v75-leaf-short": 322,
+    "v75-sweep": 489,
+    "v75-transfer": 578,
+    "v75-vcf": 34932,
+    "wavea": 651,
+    "wavefocus": 635,
+    "waveg11r0": 211,
+    "waveg11r1": 216
+  },
+  "tactical": {
+    "forced": 838489,
+    "full": 67372,
+    "implicit": 3005058337,
+    "leaves": 38505,
+    "nodes": 14784918,
+    "passes": 14784918,
+    "upper": 236,
+    "white": 3019804750
+  },
+  "unused": 0
+}

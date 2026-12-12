@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src blob:; img-src data:">
+<title>H8 · 连珠实战查证</title>
+<style>
+*{box-sizing:border-box}
+:root{--green:#145945;--ink:#1b352b;--muted:#536c62;--line:#cfddd3;--paper:#fffefa;--gold:#a8420d}
+body{margin:0;background:#f2f4ed;color:var(--ink);font:15px/1.5 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1190px,100%);margin:auto;padding:18px 26px 24px}
+header,.row,.tools,.legend,.actions,.side-title,.switch{display:flex;align-items:center;gap:10px}
+header,.row,.tools,.side-title{justify-content:space-between}
+h1,h2,h3,p,ol,dl,dd{margin:0}
+header{border-bottom:1px solid var(--line);padding-bottom:14px}
+h1{font:700 29px/1.3 "Songti SC",serif}
+h2{font:700 21px/1.45 "Songti SC",serif}
+h3{font-size:15px}
+.strap{color:var(--green);font-size:12px;letter-spacing:.12em;font-weight:650;margin-bottom:3px}
+small,dt,.sub,.legend,footer{font-size:13px;color:var(--muted)}
+.total{display:flex;gap:24px}
+.total b{font-size:21px;color:var(--green);display:block}
+section,aside,.picker{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:16px}
+.layout{display:grid;grid-template-columns:minmax(0,1.24fr) minmax(340px,.86fr);gap:16px;align-items:start;margin:16px 0}
+button,select,input{font:inherit;color:inherit;background:var(--paper);border:1px solid #c1d2c7;border-radius:8px;padding:7px 11px;min-width:0;touch-action:manipulation}
+button,select{cursor:pointer}
+button:hover:not([disabled]),select:hover{border-color:var(--green);color:var(--green)}
+button:disabled{cursor:default;opacity:.48}
+button.primary{background:var(--green);border-color:var(--green);color:white}
+button.primary:hover:not([disabled]){background:#103e33;color:white}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #7290cd;outline-offset:1px}
+button.slim{padding:4px 8px;font-size:13px}
+#turn{font:700 20px/1.45 "Songti SC",serif}
+#stage{background:#e3efe5;color:#1b5c4b;border-radius:6px;padding:3px 8px;font-size:13px;white-space:nowrap}
+#stage.warn{background:#fff0da;color:#953700}
+#notice{margin:6px 0 9px;min-height:24px;font-size:14px;color:var(--muted)}
+#notice.warn,.warn{color:var(--gold)}
+#progress{width:100%;height:6px;accent-color:var(--green)}
+#board{--offset:calc(100% / 32);container-type:inline-size;display:grid;grid-template-columns:repeat(16,1fr);grid-template-rows:repeat(16,1fr);aspect-ratio:1;position:relative;isolation:isolate;border-radius:12px;background:linear-gradient(120deg,#f4d9ab,#ebc790);user-select:none}
+#board:before{content:"";position:absolute;inset:calc(3 * var(--offset)) var(--offset) var(--offset) calc(3 * var(--offset));z-index:-1;background:linear-gradient(to right,#986e43 1px,transparent 1px),linear-gradient(to bottom,#986e43 1px,transparent 1px);background-size:calc(100% / 14) calc(100% / 14);box-shadow:1px 1px #986e43}
+#board .axis,#board button{background:transparent;border:none;padding:0;display:grid;place-items:center;font:500 2.35cqw/1 system-ui;color:#684a2a;position:relative}
+#board button:disabled{opacity:1}
+#board button.star:before{content:"";position:absolute;width:14%;height:14%;background:#6f4628;border-radius:50%;z-index:-1}
+#board button:after{content:"";position:absolute;width:86%;height:86%;border-radius:100%;z-index:-1}
+#board button.black,#board button.white{font-size:2.48cqw;font-weight:640}
+#board button.black{color:white}
+#board button.white{color:#281d12}
+#board button.white:after{background:radial-gradient(circle at 38% 26%,#fff,#f7f5f1 55%,#d3c9bb);box-shadow:0 1px 3px #2a180a77,0 0 0 1px #947d5c}
+#board button.black:after{background:radial-gradient(circle at 38% 23%,#49494a,#18191a 55%,#050605);box-shadow:0 1px 3px #2a180a77}
+#board button.last:after{outline:.35cqw solid #168362;outline-offset:.11cqw}
+#board button.gap:after{border:.34cqw dashed #a0470d;width:61%;height:61%;background:#fff5d988}
+#board.opening button.gap:after{width:22%;height:22%;border:0;background:#ae5820}#board button.defend:after{border:.34cqw solid #066540;width:65%;height:65%;background:#e5ffef66}
+#board button.win:after{outline:.45cqw solid #b43d0c}
+@media(hover:hover){#board button:not(:disabled):hover:after{background:#fffffff0;box-shadow:0 0 0 1px var(--green);width:79%;height:79%}}
+.legend{flex-wrap:wrap;margin:10px 0;gap:7px 15px}
+.legend i{display:inline-block;border-radius:50%;height:11px;width:11px;vertical-align:-1px;margin-right:5px;border:2px solid var(--green)}
+.legend i.pending{border:2px dashed var(--gold)}
+.tools{flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.actions,.switch{gap:6px;flex-wrap:wrap}
+.switch select{font-size:14px;max-width:11em}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0;background:#eff4ec;padding:12px;border-radius:10px}
+dd{font-size:17px;color:var(--green);font-weight:620;overflow-wrap:anywhere}
+aside>div.block{border-top:1px solid var(--line);margin-top:14px;padding-top:13px}
+#reason{font-size:15px;margin-bottom:6px;line-height:1.65}
+#meta{overflow-wrap:anywhere;margin-top:3px}
+#path{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:11px 0}
+#path button{padding:4px 7px;font-size:13px}
+#path button b{font-size:11px;font-weight:600;display:inline-block;min-width:15px;margin-right:4px;color:var(--muted)}
+#path li:nth-child(odd) button{background:#274238;border-color:#274238;color:white}
+#path li:nth-child(odd) b{color:#d7e7df}
+#path button:hover{box-shadow:0 0 0 2px #66a38f}
+form{display:flex;gap:6px;margin:9px 0 5px}
+form input{width:0;flex:1;font-size:16px}
+form button{white-space:nowrap}
+.picker{margin-top:14px}
+.picker input{max-width:100%;margin-top:8px}
+#hint[hidden],.picker[hidden],[hidden]{display:none!important}
+#err{font-size:14px;color:#9e380c;overflow-wrap:anywhere;margin-top:9px}
+footer{line-height:1.7}
+@media(max-width:910px){.layout{grid-template-columns:1fr;gap:12px}main{max-width:710px;padding:15px}.total{gap:14px}.total b{font-size:17px}}
+@media(max-width:620px){main{padding:10px}section,aside,.picker{padding:11px;border-radius:12px}header{align-items:flex-start;gap:10px;flex-direction:column;padding:5px 3px 10px}.total{gap:18px}.total b{display:inline;font-size:15px;margin-left:6px}.total small{font-size:12px}h1{font-size:24px}.layout{margin:10px 0}#turn{font-size:19px}.legend{font-size:12px;gap:6px 10px}.tools button,.tools select{padding:7px;font-size:14px}.tools{gap:8px}.switch{flex:1;justify-content:flex-end}.switch select{max-width:100%}#notice{font-size:13px}}
+@media(max-width:390px){.total{display:grid;gap:2px}.tools{flex-wrap:wrap}.switch{flex-basis:100%;justify-content:flex-start}.legend{font-size:11px}}
+</style>
+<main>
+<header><div><div class="strap">连珠研究　/　H8　/　离线证书</div><h1>先手策略实战查证</h1></div>
+<div class="total"><div><small>闭合白二</small><b id="roots"></b></div><div><small>已证白四</small><b id="routes"></b></div></div></header>
+<div class="picker" id="picker" hidden><h3>选择配套的完整证书 ZIP</h3><p class="sub" id="zipinfo">文件只在本机读取，无需解压或上传。选择后即可走棋。</p><input id="file" type="file" accept=".zip,application/zip"></div>
+<div class="layout">
+<section>
+<div class="row"><h2 id="turn"></h2><span id="stage"></span></div>
+<p id="notice" role="status"></p><progress id="progress" max="100" hidden></progress>
+<div id="board" aria-label="15 路连珠棋盘"></div>
+<div class="legend"><span><i></i><span id="guide">末手或防点</span></span><span id="pending"><i class="pending"></i>待补</span><span>点空位走白棋</span></div>
+<div class="tools"><div class="actions"><button id="back">撤回</button><button id="reset">重开</button><button class="primary" id="hint">走建议点</button></div>
+<div class="switch"><select id="pick" aria-label="选择白着"></select><button id="play">落子</button></div></div>
+<p role="alert" id="err" hidden></p>
+</section>
+<aside>
+<div class="side-title"><h2>当前分支</h2><button class="slim" id="return">回到白四</button></div>
+<dl><div><dt>白二代表</dt><dd id="representative"></dd></div><div><dt>棋盘变换</dt><dd id="sym"></dd></div>
+<div><dt>该开局已证白四</dt><dd id="covered"></dd></div><div><dt>本路线最晚黑胜</dt><dd id="bound"></dd></div></dl>
+<p id="reason"></p><p class="sub" id="meta"></p>
+<div class="block">
+<div class="side-title"><h3>实战棋序</h3><button class="slim" id="copy">复制棋序</button></div>
+<ol id="path"></ol><p class="sub">点任一手回到对应回合，黑棋按证书应对。</p>
+</div>
+<div class="block">
+<h3>棋序跳转</h3>
+<form id="jump"><input id="input" placeholder="例如 H9 I8" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="输入白着或完整棋序"><button>复盘</button></form>
+<p class="sub">输入白方落点，用空格隔开。也可粘贴从 H8 开始的完整棋序，逐手比对黑应。</p>
+</div>
+</aside>
+</div>
+<footer>15 路 · 黑一 H8 · 黑有禁手并遵守规定生成区与固定黑着。白方可走任何空点。黑白合计上限 35 手，包含开局。手数为证书上界，实战可更早结束。页面重放所选棋序，完整树的独立核验请使用证书包中的核验程序。</footer>
+</main>
+<script type="text/plain" id="engine">@@ENGINE@@</script>
+<script type="application/json" id="manifest">@@MANIFEST@@</script>
+@@BOOKS@@
+<script>@@BROWSER@@</script>
+</html>

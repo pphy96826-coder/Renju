@@ -1,0 +1,116 @@
+{
+  "absolute_bound": 35,
+  "claims": 3,
+  "complete": false,
+  "decisions": 23820,
+  "depths": {
+    "70507262": 31,
+    "70527e61": 35,
+    "70527e71": 27
+  },
+  "format": "seven-v77",
+  "hist": {
+    "3": 17351,
+    "5": 1710,
+    "7": 2098,
+    "9": 1375,
+    "11": 28,
+    "13": 201,
+    "15": 11,
+    "17": 610,
+    "19": 278
+  },
+  "reachable": {
+    "implicit": 7673,
+    "leaves": 23662,
+    "transpositions": 1706,
+    "upper": 158,
+    "white": 33196
+  },
+  "remaining": {
+    "70507262": 27,
+    "70527e61": 31,
+    "70527e71": 23
+  },
+  "roots": {
+    "F10": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "705072",
+      "proved": 1
+    },
+    "G10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70517f",
+      "proved": 0
+    },
+    "G11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "704262",
+      "proved": 0
+    },
+    "G9": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70607e",
+      "proved": 0
+    },
+    "H10": {
+      "complete": false,
+      "missing": 220,
+      "prefix": "70527e",
+      "proved": 2
+    },
+    "H11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70438e",
+      "proved": 0
+    },
+    "H9": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "706162",
+      "proved": 0
+    }
+  },
+  "seconds": 2.919,
+  "sha256": "5e5fb3c7aa356cc97f8b57e293f3f24cf4b49b898374a206b221451f0b99f103",
+  "sources": {
+    "broad": 3,
+    "old": 2,
+    "optsb780": 1,
+    "optse": 2,
+    "optsp780": 1,
+    "pass-F10": 1,
+    "pass-G9": 1,
+    "pass-H10": 12,
+    "patchp780": 1,
+    "patchquiet78": 1,
+    "patchsamplep780": 2,
+    "patchz3": 4,
+    "t78b": 1739,
+    "v75-child": 142,
+    "v75-deep": 9,
+    "v75-leaf-short": 126,
+    "v75-sweep": 260,
+    "v75-transfer": 24,
+    "v75-vcf": 20639,
+    "waveb780": 215,
+    "wavee": 419,
+    "wavep780": 216
+  },
+  "tactical": {
+    "forced": 98855,
+    "full": 18164,
+    "implicit": 819496491,
+    "leaves": 23662,
+    "nodes": 3947796,
+    "passes": 3947796,
+    "upper": 158,
+    "white": 823420625
+  },
+  "unused": 0
+}

@@ -1,0 +1,155 @@
+{
+  "absolute_bound": 35,
+  "claims": 12,
+  "complete": false,
+  "decisions": 344745,
+  "depths": {
+    "70426251": 27,
+    "70507264": 27,
+    "70517f7e": 29,
+    "70527e62": 35,
+    "70527e8e": 29,
+    "70607e44": 29,
+    "70607e7c": 31,
+    "70607e8e": 35,
+    "70616247": 29,
+    "7061626e": 29,
+    "7061628c": 29,
+    "7061629b": 29
+  },
+  "format": "seven-v77",
+  "hist": {
+    "3": 261576,
+    "5": 23617,
+    "7": 21422,
+    "9": 21730,
+    "11": 6391,
+    "13": 2582,
+    "15": 1152,
+    "17": 3590,
+    "19": 468
+  },
+  "reachable": {
+    "implicit": 84403,
+    "leaves": 342528,
+    "transpositions": 33668,
+    "upper": 2217,
+    "white": 462804
+  },
+  "remaining": {
+    "70426251": 23,
+    "70507264": 23,
+    "70517f7e": 25,
+    "70527e62": 31,
+    "70527e8e": 25,
+    "70607e44": 25,
+    "70607e7c": 27,
+    "70607e8e": 31,
+    "70616247": 25,
+    "7061626e": 25,
+    "7061628c": 25,
+    "7061629b": 25
+  },
+  "roots": {
+    "F10": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "705072",
+      "proved": 1
+    },
+    "G10": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "70517f",
+      "proved": 1
+    },
+    "G11": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "704262",
+      "proved": 1
+    },
+    "G9": {
+      "complete": false,
+      "missing": 219,
+      "prefix": "70607e",
+      "proved": 3
+    },
+    "H10": {
+      "complete": false,
+      "missing": 220,
+      "prefix": "70527e",
+      "proved": 2
+    },
+    "H11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70438e",
+      "proved": 0
+    },
+    "H9": {
+      "complete": false,
+      "missing": 218,
+      "prefix": "706162",
+      "proved": 4
+    }
+  },
+  "seconds": 10.318,
+  "sha256": "a314d3b6ed8f1ce1fa0dc4f641adc452d3d15da9999cd9501b95eb5482dc10d7",
+  "sources": {
+    "broad": 221,
+    "newtriangle": 1,
+    "old": 66,
+    "optsa": 1,
+    "optsb785": 1,
+    "optse": 4,
+    "optsf": 3,
+    "optslive0": 1,
+    "optslive2": 2,
+    "optsp780": 1,
+    "optsz0": 2,
+    "optsz1": 2,
+    "pass-G9": 62,
+    "pass-H10": 2692,
+    "patch-samplec": 10,
+    "patch-samplef": 30,
+    "patch1": 8,
+    "patchb": 9,
+    "patchp780": 1,
+    "patchquiet78": 1,
+    "patchz0": 1,
+    "patchz1": 3,
+    "primary": 3,
+    "t78": 3482,
+    "triangle": 663,
+    "v75-child": 2113,
+    "v75-deep": 2758,
+    "v75-leaf-short": 2612,
+    "v75-paired": 4,
+    "v75-sweep": 5035,
+    "v75-transfer": 9284,
+    "v75-vcf": 312820,
+    "wavea": 216,
+    "waveb785": 218,
+    "wavec": 2,
+    "wavee": 866,
+    "wavef": 618,
+    "wavefocus": 1,
+    "wavelive2": 425,
+    "wavelive4": 1,
+    "wavep780": 69,
+    "wavez0": 432,
+    "wavez1": 1
+  },
+  "tactical": {
+    "forced": 5090261,
+    "full": 223502,
+    "implicit": 10618526237,
+    "leaves": 342528,
+    "nodes": 51883433,
+    "passes": 51883433,
+    "upper": 2217,
+    "white": 10670067142
+  },
+  "unused": 0
+}

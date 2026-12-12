@@ -1,0 +1,145 @@
+{
+  "absolute_bound": 35,
+  "claims": 7,
+  "complete": false,
+  "decisions": 58653,
+  "depths": {
+    "7042627f": 29,
+    "70517f8d": 31,
+    "70527e5f": 31,
+    "70607e64": 29,
+    "70616248": 25,
+    "70616251": 35,
+    "70616264": 27
+  },
+  "format": "seven-v77",
+  "hist": {
+    "3": 43668,
+    "5": 4960,
+    "7": 4756,
+    "9": 2592,
+    "11": 46,
+    "13": 593,
+    "15": 64,
+    "17": 1159,
+    "19": 418
+  },
+  "reachable": {
+    "implicit": 12808,
+    "leaves": 58256,
+    "transpositions": 10788,
+    "upper": 397,
+    "white": 82242
+  },
+  "remaining": {
+    "7042627f": 25,
+    "70517f8d": 27,
+    "70527e5f": 27,
+    "70607e64": 25,
+    "70616248": 21,
+    "70616251": 31,
+    "70616264": 23
+  },
+  "roots": {
+    "F10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "705072",
+      "proved": 0
+    },
+    "G10": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "70517f",
+      "proved": 1
+    },
+    "G11": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "704262",
+      "proved": 1
+    },
+    "G9": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "70607e",
+      "proved": 1
+    },
+    "H10": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "70527e",
+      "proved": 1
+    },
+    "H11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70438e",
+      "proved": 0
+    },
+    "H9": {
+      "complete": false,
+      "missing": 219,
+      "prefix": "706162",
+      "proved": 3
+    }
+  },
+  "seconds": 5.81,
+  "sha256": "9cfda48d4e6ebfd07379d8ce856a5336b0f45ea7c1ae025faa2bc47277f2f736",
+  "sources": {
+    "broad": 2,
+    "old": 6,
+    "optsc": 2,
+    "optse": 2,
+    "optslive0": 1,
+    "optslive1": 1,
+    "optslive3": 2,
+    "optslive4": 1,
+    "optsz0": 1,
+    "optsz1": 3,
+    "optsz2": 1,
+    "optsz3": 2,
+    "optsz4": 1,
+    "pass-G10": 1,
+    "pass-G9": 1,
+    "pass-H10": 3,
+    "pass-H9": 213,
+    "patch-samplec": 20,
+    "patch1": 6,
+    "patchlive0": 2,
+    "patchquiet78": 7,
+    "patchz0": 1,
+    "patchz2": 1,
+    "patchz3": 1,
+    "primary": 4,
+    "triangle": 864,
+    "v75-child": 370,
+    "v75-deep": 14,
+    "v75-leaf-short": 419,
+    "v75-sweep": 966,
+    "v75-transfer": 963,
+    "v75-vcf": 51769,
+    "wavea": 219,
+    "wavec": 422,
+    "wavee": 429,
+    "wavef": 1,
+    "wavelive0": 214,
+    "wavelive3": 215,
+    "wavelive4": 215,
+    "wavez0": 212,
+    "wavez1": 646,
+    "wavez2": 1,
+    "wavez3": 429
+  },
+  "tactical": {
+    "forced": 234061,
+    "full": 39087,
+    "implicit": 1750856737,
+    "leaves": 58256,
+    "nodes": 8481495,
+    "passes": 8481495,
+    "upper": 397,
+    "white": 1759279976
+  },
+  "unused": 0
+}

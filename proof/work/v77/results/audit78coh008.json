@@ -1,0 +1,126 @@
+{
+  "absolute_bound": 35,
+  "claims": 4,
+  "complete": false,
+  "decisions": 43575,
+  "depths": {
+    "70616237": 35,
+    "70616273": 35,
+    "7061627d": 35,
+    "7061628f": 35
+  },
+  "format": "seven-v77",
+  "hist": {
+    "3": 32636,
+    "5": 1067,
+    "7": 2019,
+    "9": 3913,
+    "11": 357,
+    "13": 1787,
+    "15": 240,
+    "17": 894,
+    "19": 414
+  },
+  "reachable": {
+    "implicit": 4429,
+    "leaves": 43327,
+    "transpositions": 4522,
+    "upper": 248,
+    "white": 52522
+  },
+  "remaining": {
+    "70616237": 31,
+    "70616273": 31,
+    "7061627d": 31,
+    "7061628f": 31
+  },
+  "roots": {
+    "F10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "705072",
+      "proved": 0
+    },
+    "G10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70517f",
+      "proved": 0
+    },
+    "G11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "704262",
+      "proved": 0
+    },
+    "G9": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70607e",
+      "proved": 0
+    },
+    "H10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70527e",
+      "proved": 0
+    },
+    "H11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70438e",
+      "proved": 0
+    },
+    "H9": {
+      "complete": false,
+      "missing": 218,
+      "prefix": "706162",
+      "proved": 4
+    }
+  },
+  "seconds": 2.186,
+  "sha256": "af5c82c4f5af230e884ce2ec91655fe48c5f7f34e4f7085f1929660285f377a7",
+  "sources": {
+    "coh001": 1,
+    "coh002": 2760,
+    "coh003": 214,
+    "coh004": 5882,
+    "coh005": 14160,
+    "coh006": 6135,
+    "coh007": 9285,
+    "coh008": 4219,
+    "optsa": 2,
+    "optse": 2,
+    "optsf": 1,
+    "patch-samplec": 5,
+    "patch-samplef": 8,
+    "patch1": 2,
+    "patchb": 2,
+    "patchround78_6_0": 1,
+    "wavea": 437,
+    "waveb781": 2,
+    "waveb783": 2,
+    "waveb785": 1,
+    "wavee": 433,
+    "waveg11r1": 1,
+    "wavelive0": 4,
+    "wavelive1": 1,
+    "wavelive3": 4,
+    "wavelive4": 3,
+    "waveround78_4_0": 1,
+    "waveround78_4_1": 1,
+    "waveround78_6_0": 1,
+    "wavez1": 5
+  },
+  "tactical": {
+    "forced": 292052,
+    "full": 63211,
+    "implicit": 2762965354,
+    "leaves": 43327,
+    "nodes": 13480428,
+    "passes": 13480428,
+    "upper": 248,
+    "white": 2776402455
+  },
+  "unused": 0
+}

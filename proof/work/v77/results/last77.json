@@ -1,0 +1,108 @@
+{
+  "absolute_bound": 27,
+  "claims": 5,
+  "complete": false,
+  "decisions": 1540,
+  "depths": {
+    "70438e9d": 25,
+    "70517f9e": 25,
+    "70607e54": 27,
+    "70607e73": 25,
+    "70607e9d": 25
+  },
+  "format": "seven-v77",
+  "hist": {
+    "3": 652,
+    "13": 199,
+    "15": 194,
+    "17": 448,
+    "19": 40
+  },
+  "reachable": {
+    "leaves": 1533,
+    "transpositions": 1,
+    "upper": 7,
+    "white": 1536
+  },
+  "remaining": {
+    "70438e9d": 21,
+    "70517f9e": 21,
+    "70607e54": 23,
+    "70607e73": 21,
+    "70607e9d": 21
+  },
+  "roots": {
+    "F10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "705072",
+      "proved": 0
+    },
+    "G10": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "70517f",
+      "proved": 1
+    },
+    "G11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "704262",
+      "proved": 0
+    },
+    "G9": {
+      "complete": false,
+      "missing": 219,
+      "prefix": "70607e",
+      "proved": 3
+    },
+    "H10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70527e",
+      "proved": 0
+    },
+    "H11": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "70438e",
+      "proved": 1
+    },
+    "H9": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "706162",
+      "proved": 0
+    }
+  },
+  "seconds": 7.322,
+  "sha256": "2c56ce73fb472c0a5fc9749479dadd9e1154d73359982b15d010b6040436056b",
+  "sources": {
+    "broad": 216,
+    "newtriangle": 202,
+    "optsa": 3,
+    "optse": 1,
+    "optsz4": 2,
+    "pass-G11": 1,
+    "patch1": 6,
+    "patchsingle": 5,
+    "patchz4": 1,
+    "primary": 1,
+    "triangle": 15,
+    "wavea": 435,
+    "wavee": 217,
+    "wavez1": 1,
+    "wavez4": 434
+  },
+  "tactical": {
+    "forced": 103576,
+    "full": 45880,
+    "implicit": 2000783889,
+    "leaves": 1533,
+    "nodes": 9702599,
+    "passes": 9702599,
+    "upper": 7,
+    "white": 2010484955
+  },
+  "unused": 0
+}

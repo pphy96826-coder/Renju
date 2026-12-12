@@ -1,0 +1,126 @@
+{
+  "absolute_bound": 35,
+  "claims": 5,
+  "complete": false,
+  "decisions": 44337,
+  "depths": {
+    "70507263": 33,
+    "70527e6e": 31,
+    "70607e5e": 35,
+    "70607e61": 31,
+    "70616260": 31
+  },
+  "format": "seven-v77",
+  "hist": {
+    "3": 41503,
+    "5": 213,
+    "7": 12,
+    "9": 11,
+    "11": 22,
+    "13": 616,
+    "15": 204,
+    "17": 640,
+    "19": 790
+  },
+  "reachable": {
+    "implicit": 2564,
+    "leaves": 44011,
+    "transpositions": 23344,
+    "upper": 326,
+    "white": 70240
+  },
+  "remaining": {
+    "70507263": 29,
+    "70527e6e": 27,
+    "70607e5e": 31,
+    "70607e61": 27,
+    "70616260": 27
+  },
+  "roots": {
+    "F10": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "705072",
+      "proved": 1
+    },
+    "G10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70517f",
+      "proved": 0
+    },
+    "G11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "704262",
+      "proved": 0
+    },
+    "G9": {
+      "complete": false,
+      "missing": 220,
+      "prefix": "70607e",
+      "proved": 2
+    },
+    "H10": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "70527e",
+      "proved": 1
+    },
+    "H11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70438e",
+      "proved": 0
+    },
+    "H9": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "706162",
+      "proved": 1
+    }
+  },
+  "seconds": 2.676,
+  "sha256": "ecbe4ac6b44c3af033b6da23d5ada636a1abdddef94ce2cf94ebaef1d4d74070",
+  "sources": {
+    "broad": 215,
+    "coh001": 11915,
+    "optsa": 3,
+    "optsc": 2,
+    "optsf": 1,
+    "pass-F10": 1,
+    "pass-H9": 1,
+    "patch-samplec": 10,
+    "patch-samplef": 13,
+    "patch1": 5,
+    "patchsamplep780": 1,
+    "patchsamplep782": 1,
+    "primary": 1,
+    "t78": 656,
+    "t78b": 219,
+    "t78e": 30417,
+    "triangle": 209,
+    "wavea": 436,
+    "waveb781": 2,
+    "waveb783": 3,
+    "wavec": 1,
+    "wavef": 209,
+    "wavefocus": 5,
+    "waveg11r0": 1,
+    "waveg11r1": 1,
+    "wavelive0": 6,
+    "wavelive2": 1,
+    "wavelive3": 2
+  },
+  "tactical": {
+    "forced": 95541,
+    "full": 21401,
+    "implicit": 961402328,
+    "leaves": 44011,
+    "nodes": 4638233,
+    "passes": 4638233,
+    "upper": 326,
+    "white": 965996550
+  },
+  "unused": 0
+}

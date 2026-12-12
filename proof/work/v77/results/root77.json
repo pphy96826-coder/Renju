@@ -1,0 +1,102 @@
+{
+  "absolute_bound": 29,
+  "claims": 2,
+  "complete": false,
+  "decisions": 2178,
+  "depths": {
+    "70438e62": 27,
+    "70438e7f": 29
+  },
+  "format": "seven-v77",
+  "hist": {
+    "3": 1290,
+    "15": 208,
+    "17": 637,
+    "19": 33
+  },
+  "reachable": {
+    "leaves": 2168,
+    "transpositions": 2,
+    "upper": 10,
+    "white": 2178
+  },
+  "remaining": {
+    "70438e62": 23,
+    "70438e7f": 25
+  },
+  "roots": {
+    "F10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "705072",
+      "proved": 0
+    },
+    "G10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70517f",
+      "proved": 0
+    },
+    "G11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "704262",
+      "proved": 0
+    },
+    "G9": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70607e",
+      "proved": 0
+    },
+    "H10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70527e",
+      "proved": 0
+    },
+    "H11": {
+      "complete": false,
+      "missing": 220,
+      "prefix": "70438e",
+      "proved": 2
+    },
+    "H9": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "706162",
+      "proved": 0
+    }
+  },
+  "seconds": 3.956,
+  "sha256": "ea564551da6e30332cbaf27e577212cc9889d5d068f00331164ad2c50cd3cf7c",
+  "sources": {
+    "broad": 418,
+    "optse": 2,
+    "optsfocus": 4,
+    "optsh11r0": 2,
+    "optsh11r1": 1,
+    "optsz3": 1,
+    "pass-F10": 1,
+    "pass-G9": 1,
+    "pass-H11": 2,
+    "patch-samplec": 41,
+    "patch1": 6,
+    "wavec": 208,
+    "wavee": 6,
+    "wavefocus": 837,
+    "waveh11r0": 432,
+    "waveh11r1": 216
+  },
+  "tactical": {
+    "forced": 82296,
+    "full": 17482,
+    "implicit": 780478167,
+    "leaves": 2168,
+    "nodes": 3763001,
+    "passes": 3763001,
+    "upper": 10,
+    "white": 784239000
+  },
+  "unused": 0
+}

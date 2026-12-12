@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050e1b">
+@@PRELOAD@@
+<title>连珠必胜树 · H8</title>
+<meta name="description" content="探索 15 路有禁手五子棋的 H8 先手必胜谱。执白对弈，逐手查看每个落点的最长手数与证明分支。">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; worker-src blob:; connect-src 'self'; font-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%23081525'/%3E%3Cpath d='M12 2 21 11 12 22 3 11Z' fill='%2377ebee'/%3E%3Cpath d='m12 2 9 9-9 11Z' fill='%238f81f5'/%3E%3Ccircle cx='12' cy='11' r='4' fill='%23081525'/%3E%3C/svg%3E">
+<style>@@STYLE@@</style>
+</head>
+<body>
+<div class="atmos" aria-hidden="true"><canvas id="stars"></canvas></div>
+<header>
+  <div class="nav wrap">
+    <a class="identity" href="#top" aria-label="连珠谱首页">
+      <svg viewBox="0 0 48 48" class="mark" aria-hidden="true">
+        <defs><linearGradient id="markInk" x1="0" x2="1" y1="0.9" y2="0"><stop stop-color="#4df2e7"/><stop offset=".47" stop-color="#a7daff"/><stop offset="1" stop-color="#ca8cff"/></linearGradient></defs>
+        <g fill="url(#markInk)"><path d="M24 2C10 14 14 24 23 30Q12 7 24 2"/><path d="M24 2Q34 20 23 30C43 17 27 5 24 2" opacity=".92"/>
+        <path d="M4 14Q4 37 23 35Q8 30 4 14"/><path d="M4 14Q20 16 23 35Q8 28 4 14" opacity=".83"/>
+        <path d="M44 14Q44 37 25 35Q40 30 44 14"/><path d="M44 14Q28 16 25 35Q40 28 44 14" opacity=".87"/>
+        <path d="M5 34Q11 46 24 38Q16 37 5 34M43 34Q37 46 24 38Q32 37 43 34"/><circle cx="24" cy="43" r="2.2"/></g>
+      </svg>
+      <span>连珠谱</span>
+    </a>
+    <nav><a href="#top" class="on">必胜树</a><a href="#play">对弈</a><a href="#proof">证明</a></nav>
+    <div class="side">
+      <button id="wind" class="round" aria-label="切换风动与流光" aria-pressed="true" title="暂停风动与流光" data-icon="wind"></button>
+      <button id="sound" class="round" aria-label="落子音效" aria-pressed="false" title="开启落子音效" data-icon="mute"></button>
+      <button id="help" class="round" aria-label="使用说明" title="使用说明" data-icon="help"></button>
+      <a class="capsule git" href="https://github.com/pphy96826-coder/Renju" target="_blank" rel="noopener"><span data-icon="github"></span>GitHub<span data-icon="upRight"></span></a>
+    </div>
+  </div>
+</header>
+<main>
+<section class="cover" id="top">
+  <div class="haze" aria-hidden="true"></div>
+  <div class="splash wrap">
+    <div class="intro">
+      <div class="eyebrow"><i></i>H8<span> / </span>15 路有禁手五子棋</div>
+      <h1>连珠<span>必胜树</span></h1>
+      <p>黑棋从天元起手。面对任意白应，<br class="wide">这套棋谱最迟在第 <strong>35</strong> 手成五。</p>
+      <div class="cta">
+        <button class="launch" id="start"><i class="pearl"></i>执白对弈<span data-icon="arrow"></span></button>
+        <button class="capsule browse" id="explore"><span data-icon="split"></span>逐手看谱</button>
+      </div>
+      <div class="quick"><span>经典开局</span><button data-open="H9">花月 <span>H9</span></button><button data-open="G9">浦月 <span>G9</span></button></div>
+    </div>
+    <div class="heroStage stage" id="hero" aria-label="开局必胜树，224 个白二应点。可滚轮缩放，悬停查看局面，点击进入对弈。" tabindex="0">
+      <div class="backlight"></div><img id="poster" alt="" decoding="async" fetchpriority="high" src="@@POSTER@@">
+      <canvas class="world"></canvas><canvas class="glass"></canvas>
+      <div class="loading" id="waiting"><i></i><span>展开棋谱</span></div>
+    </div>
+    <div class="heroBottom">
+      <a href="#play" class="scrollTo"><span data-icon="down"></span>进入棋局</a>
+      <div class="gesture"><span data-icon="cursor"></span><span class="mouse">悬停看谱　·　点击落子　·　滚轮缩放</span><span class="touch">轻点预览　·　双指缩放</span></div>
+      <div class="zoomGroup" id="heroZoom"></div>
+    </div>
+  </div>
+</section>
+<section id="play" class="play wrap">
+  <div class="desk">
+    <article class="puck boardPanel">
+      <div class="topline">
+        <div class="turn"><i id="sideStone" class="pearl"></i><h2 id="turn">轮到白方</h2><span id="ply">第 2 手</span></div>
+        <button id="numbers" class="capsule" aria-pressed="false" title="在每个空点显示最长手数"><span data-icon="grid"></span>最长手数<i class="toggle"></i></button>
+      </div>
+      <div class="surface">
+        <div class="board" id="board" aria-label="十五路连珠棋盘，白方点击空点落子，方向键移动，回车落子"></div>
+        <svg id="endLine" viewBox="0 0 16 16" aria-hidden="true"></svg>
+      </div>
+      <div class="readout" aria-live="polite"><span id="notice">点击空点落白子，黑方自动应对</span><span id="deadline"></span></div>
+      <div class="boardTools">
+        <button id="undo" aria-label="悔棋" title="悔棋，方向键左"><span data-icon="undo"></span>悔棋</button>
+        <button id="redo" aria-label="前进" title="前进，方向键右"><span data-icon="redo"></span>前进</button>
+        <button id="reset"><span data-icon="reset"></span>重开</button>
+        <button id="demo" class="playLine"><span data-icon="play"></span>最长线演示</button>
+      </div>
+    </article>
+    <article class="puck treePanel" id="panel">
+      <div class="topline">
+        <div class="treeTitle"><span data-icon="tree"></span><h2>必胜树</h2></div>
+        <div class="seg" role="group" aria-label="树形模式"><button id="artMode" aria-pressed="true">琉璃树</button><button id="graphMode" aria-pressed="false">逐手结构</button></div>
+        <button class="round" data-icon="expand" id="expand" title="放大树视图" aria-label="切换树视图大小"></button>
+      </div>
+      <div class="treeline"><span id="treePos"></span><span id="branchInfo"></span><button id="locate" title="定位当前局面"><span data-icon="locate"></span>定位</button></div>
+      <div class="stage liveStage" tabindex="0" id="live" aria-label="联动必胜树，可缩放和拖动，点击节点查看该局面">
+        <canvas class="world"></canvas><canvas class="glass"></canvas>
+      </div>
+      <div class="stage graphStage" id="graph" tabindex="0" hidden aria-label="逐手树，白方分支及黑方固定应着"><canvas class="canvasGraph"></canvas></div>
+      <div class="footbar">
+        <button class="capsule" id="overview"><span data-icon="layers"></span>全树</button>
+        <span id="key"><b></b> 当前局面</span>
+        <div class="zoomGroup" id="liveZoom"></div>
+      </div>
+    </article>
+  </div>
+  <div class="timeline puck">
+    <div class="pathHead"><span data-icon="list"></span>棋序</div>
+    <div class="track" id="track" aria-label="实战棋序"></div>
+    <button class="round" id="copy" data-icon="copy" title="复制完整棋序" aria-label="复制完整棋序"></button>
+    <button class="capsule" id="import"><span data-icon="enter"></span>导入棋谱</button>
+  </div>
+</section>
+<section id="proof" class="proof wrap">
+  <div>
+    <div class="eyebrow"><i></i>H8 <span>/</span> 计算机辅助证明</div>
+    <h2>每一条白应，<br>都有据可查。</h2>
+    <p>黑一固定 H8，双方不交换、不停着。白方可以落在任意空点。黑方恰五优先，禁长连、四四、三三。这里的 35 手包含双方落子，是已验证的上界，最短必胜手数仍未知。</p>
+    <div class="proofLinks">
+      <a class="launch" id="download" href="Play-v81.html" download="Play-v81.html"><span data-icon="download"></span>下载离线版</a>
+      <a class="capsule" href="https://github.com/pphy96826-coder/Renju/tree/main/proof" target="_blank" rel="noopener">复验证书<span data-icon="upRight"></span></a>
+    </div>
+  </div>
+  <div class="facts">
+    <div><strong>224</strong><p><b>白二落点</b>按全盘旋转与镜像分为 35 组。</p></div>
+    <div><strong>49,728</strong><p><b>白二、白四组合</b>黑三在白四之前固定，每支覆盖 222 个白四。</p></div>
+    <div><strong>62</strong><p><b>证书分卷</b>后续逐层核对全部合法白应，直至黑方合法成五。</p></div>
+  </div>
+</section>
+</main>
+<footer class="wrap"><span>连珠谱　·　H8</span>
+<a href="https://github.com/pphy96826-coder/Renju" target="_blank" rel="noopener">源码 GPL-3.0</a><a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">棋谱 CC BY 4.0</a>
+<a href="https://www.sport.gov.cn/qpzx/n5384/c29225839/part/29225929.pdf#page=43" target="_blank" rel="noopener">开局名称出处</a></footer>
+<div id="popup" class="puck" hidden>
+  <div class="popTitle"><b id="popName"></b><span id="popN"></span></div>
+  <div class="thumbRow"><canvas id="mini" width="330" height="330" aria-label="所选节点的编号棋盘"></canvas>
+  <div class="popFacts"><span id="popRole"></span><b id="popPair"></b><span id="popMaxLabel">最长至</span><b id="popMax"></b><small id="popScope"></small></div></div>
+  <p id="popStory"></p><div id="popSeq"></div>
+  <div class="popBtns" hidden><button id="popCancel">关闭</button><button id="popGo" class="capsule">进入此局</button></div>
+</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="modal" class="puck">
+  <div class="dialogHead"><h2 id="modalTitle">使用说明</h2><button id="dismiss" class="round" data-icon="close" aria-label="关闭"></button></div>
+  <div id="tips">
+    <h3>如何读树</h3>
+    <p>封面的根是黑一 H8。每颗彩珠都对应一手白棋及其黑应。开局的 224 个点按 35 个对称代表聚成枝簇，枝干只表示归组。放大到 3 倍以上可看到下一层的真实应点。单击彩珠，就能继续展开它的后续。</p>
+    <p>「逐手结构」将白着和黑着分开画。每个分叉都来自当前盘面的合法白应，黑方只选一着。点白节点停在黑应之前，点黑节点直接回到该局面。点右侧加号单独展开或收起一个子树。</p>
+    <h3>最长手数</h3>
+    <p>格中数字代表白方下在该点后，继续尽量拖长时，按这套黑棋策略最晚获胜的总手数，含双方已下的棋子。选择「最长线演示」可自动走完一条。点棋序随时回看，另走一步可从此处分支。</p>
+    <h3>操作</h3>
+    <p>悬停看谱，拖动平移，滚轮或双指缩放。触屏轻点树节点后可以确认进入。可用左右方向键回看回合。在棋盘中使用方向键选择交点，按回车落子。按 Esc 可关闭浮窗或退出放大。</p>
+    <p class="sub">本页通过预计算的策略查表，完整的证书复验需运行仓库中的 verify.sh。花月与浦月名称参照中国五子棋竞赛规则附录一。</p>
+  </div>
+  <form id="jump" method="dialog" hidden>
+    <label for="sequence">输入白着，或从 H8 起的完整棋序</label>
+    <textarea id="sequence" rows="4" spellcheck="false" placeholder="G15 I15 H15 E11"></textarea>
+    <p id="formError" role="alert"></p>
+    <div class="fields"><button type="button" class="capsule" id="sample">填入示例</button><button class="launch" type="submit">跳转棋局</button></div>
+  </form>
+</dialog>
+<noscript>请启用 JavaScript 后重新打开，才能使用互动棋盘。</noscript>
+<script type="application/json" id="atlas">@@ATLAS@@</script>
+<script type="application/json" id="config">@@META@@</script>
+<script id="worker" type="text/plain">@@WORKER@@</script>
+<script>@@SCRIPTS@@</script>
+@@BINARY@@
+</body>
+</html>

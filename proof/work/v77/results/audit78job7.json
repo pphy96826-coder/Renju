@@ -1,0 +1,139 @@
+{
+  "absolute_bound": 35,
+  "claims": 6,
+  "complete": false,
+  "decisions": 47221,
+  "depths": {
+    "70426271": 31,
+    "70517f62": 35,
+    "70527e8f": 31,
+    "70607e6f": 35,
+    "70607e72": 33,
+    "70616282": 31
+  },
+  "format": "seven-v77",
+  "hist": {
+    "3": 41252,
+    "5": 442,
+    "7": 1523,
+    "9": 1780,
+    "11": 293,
+    "13": 772,
+    "15": 42,
+    "17": 676,
+    "19": 185
+  },
+  "reachable": {
+    "implicit": 6680,
+    "leaves": 46965,
+    "transpositions": 503,
+    "upper": 256,
+    "white": 54398
+  },
+  "remaining": {
+    "70426271": 27,
+    "70517f62": 31,
+    "70527e8f": 27,
+    "70607e6f": 31,
+    "70607e72": 29,
+    "70616282": 27
+  },
+  "roots": {
+    "F10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "705072",
+      "proved": 0
+    },
+    "G10": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "70517f",
+      "proved": 1
+    },
+    "G11": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "704262",
+      "proved": 1
+    },
+    "G9": {
+      "complete": false,
+      "missing": 220,
+      "prefix": "70607e",
+      "proved": 2
+    },
+    "H10": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "70527e",
+      "proved": 1
+    },
+    "H11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70438e",
+      "proved": 0
+    },
+    "H9": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "706162",
+      "proved": 1
+    }
+  },
+  "seconds": 1.752,
+  "sha256": "a092e9deff5381efcf7a13d44027a5914762bb3a024d8f6f1ae0dd3cc3b4cb92",
+  "sources": {
+    "newtriangle": 1,
+    "old": 11,
+    "optsa": 1,
+    "optsc": 3,
+    "optsp780": 1,
+    "optsp782": 4,
+    "optsround78_4_0": 3,
+    "optsround78_4_1": 2,
+    "optsz4": 1,
+    "pass-G10": 67,
+    "pass-H10": 241,
+    "patch-samplec": 42,
+    "patch-samplef": 2,
+    "patchd": 3,
+    "patchround78_4_0": 1,
+    "patchsamplep782": 16,
+    "primary": 3,
+    "solg11i8": 1297,
+    "t78": 1728,
+    "t78b": 1737,
+    "t78e": 4498,
+    "triangle": 653,
+    "v75-child": 182,
+    "v75-deep": 328,
+    "v75-leaf-short": 241,
+    "v75-sweep": 946,
+    "v75-transfer": 828,
+    "v75-vcf": 31658,
+    "wavea": 211,
+    "wavec": 638,
+    "wavee": 3,
+    "wavelive0": 1,
+    "wavelive1": 1,
+    "wavep780": 2,
+    "wavep782": 608,
+    "waveround78_4_0": 613,
+    "waveround78_4_1": 214,
+    "wavez0": 427,
+    "wavez2": 5
+  },
+  "tactical": {
+    "forced": 109550,
+    "full": 27774,
+    "implicit": 1259937501,
+    "leaves": 46965,
+    "nodes": 6036417,
+    "passes": 6036417,
+    "upper": 256,
+    "white": 1265926953
+  },
+  "unused": 0
+}

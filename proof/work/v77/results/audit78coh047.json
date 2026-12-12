@@ -1,0 +1,161 @@
+{
+  "absolute_bound": 35,
+  "claims": 1,
+  "complete": false,
+  "decisions": 735293,
+  "depths": {
+    "7061627e": 35
+  },
+  "format": "seven-v77",
+  "hist": {
+    "3": 589028,
+    "5": 39866,
+    "7": 28808,
+    "9": 32915,
+    "11": 13687,
+    "13": 10147,
+    "15": 2532,
+    "17": 10194,
+    "19": 3536
+  },
+  "reachable": {
+    "implicit": 127121,
+    "leaves": 730713,
+    "transpositions": 93659,
+    "upper": 4580,
+    "white": 956072
+  },
+  "remaining": {
+    "7061627e": 31
+  },
+  "roots": {
+    "F10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "705072",
+      "proved": 0
+    },
+    "G10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70517f",
+      "proved": 0
+    },
+    "G11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "704262",
+      "proved": 0
+    },
+    "G9": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70607e",
+      "proved": 0
+    },
+    "H10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70527e",
+      "proved": 0
+    },
+    "H11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70438e",
+      "proved": 0
+    },
+    "H9": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "706162",
+      "proved": 1
+    }
+  },
+  "seconds": 64.866,
+  "sha256": "2b27b8906c9eff5565dce5cf98d87d372fae30a3fd65146bc8bc4a0dd92ce2a8",
+  "sources": {
+    "base78": 68225,
+    "coh001": 2988,
+    "coh002": 2341,
+    "coh003": 5498,
+    "coh004": 1269,
+    "coh005": 205,
+    "coh006": 1476,
+    "coh007": 2540,
+    "coh008": 10262,
+    "coh009": 5681,
+    "coh010": 2917,
+    "coh011": 5631,
+    "coh012": 3544,
+    "coh013": 2887,
+    "coh014": 1634,
+    "coh015": 1218,
+    "coh016": 1003,
+    "coh017": 597,
+    "coh018": 855,
+    "coh019": 10625,
+    "coh020": 5941,
+    "coh021": 6795,
+    "coh022": 3381,
+    "coh023": 4012,
+    "coh024": 2748,
+    "coh025": 1906,
+    "incomingh9activeG10": 17076,
+    "incomingh9activeJ7": 2749,
+    "incomingh9activeK11": 11391,
+    "lane7800": 87811,
+    "lane7801": 9030,
+    "lane7802": 626,
+    "lane7803": 2326,
+    "old": 54,
+    "optsb783": 1,
+    "optslive0": 1,
+    "optsz3": 5,
+    "pass-G11": 1,
+    "pass-G9": 191,
+    "pass-H9": 1236,
+    "past7800": 215,
+    "past7801": 210,
+    "past7802": 2344,
+    "patch1": 171,
+    "patchb783": 2,
+    "patchb785": 1,
+    "patchg11r0": 4,
+    "patchlive0": 1,
+    "patchlive4": 7,
+    "patchquiet78": 3,
+    "patchround78_4_0": 1,
+    "t78e": 4414,
+    "t78f": 6506,
+    "v75-child": 2891,
+    "v75-deep": 833,
+    "v75-leaf-short": 3535,
+    "v75-paired": 101,
+    "v75-sweep": 8928,
+    "v75-transfer": 7879,
+    "v75-vcf": 407855,
+    "waveb781": 1,
+    "waveb783": 212,
+    "waveb785": 2,
+    "waveg11r0": 54,
+    "wavelive0": 237,
+    "wavelive3": 5,
+    "wavelive4": 199,
+    "waveround78_4_0": 1,
+    "waveround78_6_0": 1,
+    "wavez1": 2,
+    "wavez2": 1
+  },
+  "tactical": {
+    "forced": 7112546,
+    "full": 883008,
+    "implicit": 38984155360,
+    "leaves": 730713,
+    "nodes": 190881474,
+    "passes": 190881474,
+    "upper": 4580,
+    "white": 39174306121
+  },
+  "unused": 0
+}

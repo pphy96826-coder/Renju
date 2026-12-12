@@ -1,0 +1,131 @@
+{
+  "absolute_bound": 35,
+  "claims": 1,
+  "complete": false,
+  "decisions": 721400,
+  "depths": {
+    "70607e62": 35
+  },
+  "format": "seven-v77",
+  "hist": {
+    "3": 537971,
+    "5": 51249,
+    "7": 50231,
+    "9": 52164,
+    "11": 12698,
+    "13": 3746,
+    "15": 2848,
+    "17": 4370,
+    "19": 1281
+  },
+  "reachable": {
+    "implicit": 143639,
+    "leaves": 716558,
+    "transpositions": 136762,
+    "upper": 4842,
+    "white": 1001800
+  },
+  "remaining": {
+    "70607e62": 31
+  },
+  "roots": {
+    "F10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "705072",
+      "proved": 0
+    },
+    "G10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70517f",
+      "proved": 0
+    },
+    "G11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "704262",
+      "proved": 0
+    },
+    "G9": {
+      "complete": false,
+      "missing": 221,
+      "prefix": "70607e",
+      "proved": 1
+    },
+    "H10": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70527e",
+      "proved": 0
+    },
+    "H11": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "70438e",
+      "proved": 0
+    },
+    "H9": {
+      "complete": false,
+      "missing": 222,
+      "prefix": "706162",
+      "proved": 0
+    }
+  },
+  "seconds": 21.095,
+  "sha256": "a3490cf9e0ae154ca6ab26611b70641708db2b65eec3374a8bcea06ae910ac73",
+  "sources": {
+    "coh001": 9271,
+    "coh002": 6572,
+    "coh003": 3788,
+    "coh004": 2956,
+    "coh005": 5459,
+    "coh006": 11610,
+    "coh007": 6573,
+    "coh008": 849,
+    "coh016": 3323,
+    "coh017": 2,
+    "familypatch": 2,
+    "incomingG9phase1": 421,
+    "localpatch": 1,
+    "old": 108,
+    "optsc": 36,
+    "optsp781": 14,
+    "pass-G9": 2332,
+    "patch-f6": 1,
+    "patch-samplec": 396,
+    "patch1": 15,
+    "patchb": 7,
+    "patchd": 17,
+    "patche7": 17,
+    "patchp781": 13,
+    "patchquiet78": 3,
+    "patchsamplep781": 195,
+    "t78": 2131,
+    "t78c": 4850,
+    "t78e": 1053,
+    "t78f": 2535,
+    "v75-child": 4333,
+    "v75-deep": 2127,
+    "v75-leaf-short": 5101,
+    "v75-leaf-vcf": 6,
+    "v75-paired": 5,
+    "v75-sweep": 15685,
+    "v75-transfer": 9057,
+    "v75-vcf": 610823,
+    "wavec": 7058,
+    "wavep781": 2653,
+    "waveround78_4_1": 2
+  },
+  "tactical": {
+    "forced": 4650403,
+    "full": 298635,
+    "implicit": 13760309853,
+    "leaves": 716558,
+    "nodes": 67325864,
+    "passes": 67325864,
+    "upper": 4842,
+    "white": 13826919159
+  },
+  "unused": 0
+}

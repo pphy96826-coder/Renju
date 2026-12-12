@@ -1,0 +1,9 @@
+* text=auto eol=lf
+proof/** -text
+*.gz binary
+*.webp binary
+*.h8 binary
+*.png binary
+*.csv -text
+docs/Play-v81.html -text -diff
+docs/index.html -text -diff
