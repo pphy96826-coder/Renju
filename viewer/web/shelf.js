@@ -31,7 +31,7 @@ class PlyDirectory{
  }
  close(){
    $('branchAction').hidden=true;this.anchor=null;this.v.el.style.cursor='';
-   this.want=0;this.pointed=null;this.trace=null;this.w=-1;this.atEnd=0;
+   this.want=0;this.pointed=null;this.trace=null;this.w=-1;this.atEnd=this.tipEnd=0;
    if(!this.ply)return;
    this.ply=0;this.pin=false;this.v.focus=null;
    pointAtBoard(null);invalidate(this.v);
@@ -52,7 +52,7 @@ class PlyDirectory{
      this.frame=0;
      if(!this.want||!this.enabled()||this.pin||this.v.drag||this.v.tween||this.v.busy)return;
      const [u,t]=this.want;
-     if(this.at(u,t))this.hover(this.pointed.bin.w,this.pointed.bin);
+     if(this.at(u,t))this.hover(this.pointed.bin.w,this.pointed.bin,true);
      else this.close();
    });
    return true;
@@ -69,7 +69,7 @@ class PlyDirectory{
    if(!hit||k!==this.nextPly()||!this.current())return;
    if(!hit.bin||!filamentPlan(state).byW.get(hit.bin.w)?.bands.includes(hit.bin))return;
    if(this.pin&&this.w===hit.bin.w){this.commit();return}
-   this.hover(hit.bin.w,hit.bin);
+   this.hover(hit.bin.w,hit.bin,Number.isFinite(hit.x));
    this.pin=true;this.anchor=state;
    const d=game.distribution(state),b=d.bs[this.w];
    $('branchName').textContent='白 '+cell(this.w)+' → 黑 '+cell(b);
@@ -89,10 +89,13 @@ class PlyDirectory{
    this.close();playWhite(w);
    if(inButton)this.v.el.focus({preventScroll:true});
  }
- hover(w,bin=null){
+ hover(w,bin=null,fromPointer=false){
    if(!this.current()||!game.distribution(state).ds[w]){this.close();return}
    this.v.el.style.cursor='pointer';
    this.ply=this.nextPly();this.w=w;this.trace=bin;this.atEnd=bin?.end||0;
+   // A shared URL or a board preview identifies the whole branch.
+   // Only a pointer on the tree identifies an individual colour too.
+   this.tipEnd=fromPointer?this.atEnd:0;
    pointAtBoard(childOf(state,w));
    invalidate(this.v);
  }
@@ -213,14 +216,25 @@ function rackFront(v,c,time){
    c.setLineDash([3,3]);circle(c,black,r,.98,'#95fff2');c.setLineDash([]);
    // Leave the board, its coordinates and the centre stone unobscured.
    // This view already shows the full disk in the actual board plane.
-   const val=v.w<400?'白 '+cell(m.w)+' → 黑 '+cell(b)+' · '+shareLabel(m):
-      '白 '+cell(m.w)+' → 黑 '+cell(b)+'   ·   截面 '+shareLabel(m);
-   const left=n>1?(v.w-(v.w<400?84:152))*.5:v.w*.5;
-   tab(c,v.w>590?v.w*.5:left,22,val,'#ffedb9');
+   const label=planLabel(c,v,m,b,n);
+   tab(c,label.x,22,label.text,'#ffedb9');
  }else if(m)waistDetail(c,v,m,time);
  c.restore();
 }
 
+function planLabel(c,v,m,b,n){
+ const reserved=n>1?(v.w<400?84:152):0;
+ const x=v.w>590?v.w*.5:(v.w-reserved)*.5;
+ const room=2*Math.min(x,v.w-reserved-x)-30;
+ const w=cell(m.w),black=cell(b),share=shareLabel(m);
+ const pair='白 '+w+' → 黑 '+black,short=w+'→'+black;
+ const end=v.directory.w===m.w&&v.directory.tipEnd;
+ const tip=end?' · 此线 '+end+' 手':'';
+ const choices=[pair+tip+'   ·   截面 '+share,pair+tip+' · '+share,
+   short+tip+' · '+share,pair+tip,short+tip];
+ c.font='500 12px -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif';
+ return {x,text:choices.find(s=>c.measureText(s).width<=room)||short+tip};
+}
 function shareLabel(m){
  const pct=m.count/m.total*100;
  return pct<.001?pct.toExponential(1)+'%':(Math.round(pct*10000)/10000).toLocaleString('zh-CN',{maximumFractionDigits:pct<1?4:2})+'%';

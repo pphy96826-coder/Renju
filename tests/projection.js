@@ -177,6 +177,18 @@
      probes++;
    });
    ok(probes>0&&(!seed.rays||seed.rays.goal<4096),'oversized picking array');
+   const ctx=v.base,bin=seed.bands.find(b=>b.end!==seed.end);
+   d.hover(seed.w,bin,true);draw();
+   const m=v.comb.marker,black=game.distribution(state).bs[seed.w];
+   for(const w of [274,299,380,406,581,592,712]){
+     const a=planLabel(ctx,{w,directory:d},m,black,3);
+     ok(a.text.includes('此线 '+bin.end+' 手')&&a.text.includes('I9'),'missing end on plan');
+     const h=ctx.measureText(a.text).width*.5+9;
+     ok(a.x>h&&a.x+h<=w-(w<400?84:152),'plan caption overlaps controls');
+   }
+   d.close();d.previewMove(seed.w);draw();
+   ok(!planLabel(ctx,v,v.comb.marker,black,1).text.includes('此线'),'preview must not invent a terminal');
+   d.close();
  }
  v.fit();v.orient('oblique');draw();
  motion=save;requestRedraw();
