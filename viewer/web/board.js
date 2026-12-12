@@ -85,7 +85,7 @@ function readMove(w){
  $('deadline').textContent='原谱 '+n+' + '+(end-n)+' = '+end+' 手';
 }
 function hoverCell(i){
- if(!ready)return;
+ if(!ready||spatial&&volume?.directory.pin)return;
  if(hoverBoard>=0){
    grid[hoverBoard].classList.remove('ghost');
    const response=game.distribution(state).bs[hoverBoard];
@@ -173,6 +173,11 @@ function renderBoard(newMove=-1){
  $('numberText').textContent=remaining&&numbers?'最多剩余':'原谱最长';
  updateNotice();renderTrack();
  if(ready)reviewFor(state);
+ const pinned=volume?.directory;
+ if(spatial&&pinned?.pin&&pinned.anchor===state&&pinned.current()){
+   pointAtBoard(childOf(state,pinned.w));
+   $('pickerPrompt').textContent='已选中，确认后落子';
+ }
 }
 function stopDemo(){
  if(automatic!=null)clearTimeout(automatic);
@@ -223,7 +228,7 @@ function activate(item){
    const here=graph.lines.find(r=>eq(r.s,state.parent||state)),row=here?.rows.find(r=>r.w===state.ws.at(-1));
    if(row&&item.y!=null)graph.cy=row.y-(item.y-graph.h*.5)/graph.z;
  }
- if(item.from===front)goToGame('art');
+ if(item.from===front)goToGame('volume');
 }
 function resetGame(){newPosition(game.root);front.fit()}
 function runDemo(){

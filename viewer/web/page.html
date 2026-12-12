@@ -48,7 +48,7 @@
       </div>
       <div class="quick"><span>经典开局</span><button data-open="H9">花月 <span>H9</span></button><button data-open="G9">浦月 <span>G9</span></button></div>
     </div>
-    <div class="heroStage stage" id="hero" aria-label="开局必胜树，224 个白二应点。可滚轮缩放，悬停查看局面，点击进入对弈。" tabindex="0">
+    <div class="heroStage stage" id="hero" aria-label="开局必胜树，224 个白二应点。可滚轮缩放，悬停查看局面，点击开局分支进入立体树。" tabindex="0">
       <div class="backlight"></div><img id="poster" alt="" decoding="async" fetchpriority="high" src="@@POSTER@@">
       <canvas class="world"></canvas><canvas class="glass"></canvas>
       <div class="loading" id="waiting"><i></i><span>展开棋谱</span></div>
@@ -108,11 +108,12 @@
       </div>
       <div class="stage volStage" tabindex="0" id="volume" aria-label="三维必胜树。横纵坐标对应棋盘，每落一手上一层，下方 H8 为第一层，最高为第 35 手。单击固定，双击进入下一层。拖动旋转，按住 Shift 拖动平移。">
         <canvas class="planes"></canvas><canvas class="structure"></canvas><canvas class="liquid"></canvas><canvas class="fibreGL" hidden></canvas><canvas class="glints"></canvas>
-        <div class="branchAction" id="branchAction" hidden>
-          <button id="branchGo"><span id="branchName"></span><b>进入下一层</b><span data-icon="arrow"></span></button>
+        <div class="branchAction" id="branchAction" role="group" aria-label="确认本轮白着" hidden>
+          <button id="branchGo"><span id="branchName" aria-live="polite"></span><b>进入下一层</b><span data-icon="arrow"></span></button>
           <button id="branchClear" aria-label="取消选点" title="取消选点" data-icon="close"></button>
         </div>
-        <button class="pathChip" hidden id="upLayer" title="回到上一级"></button>
+        <button class="pathChip" hidden id="upLayer" title="回看上一级，保留当前棋序"></button>
+        <button class="pathChip" hidden id="resumeHere" title="定位到实战分支继续选点"><span data-icon="locate"></span><span>回到本局选点</span></button>
       </div>
       <div hidden class="stage liveStage" tabindex="0" id="live" aria-label="联动必胜树，可缩放和拖动，点击节点查看该局面">
         <canvas class="world"></canvas><canvas class="glass"></canvas>
@@ -199,7 +200,7 @@
     <p>例子里已下 17 手，白棋选 O10 后，黑按原谱应 K12 最长到第 31 手，从当前起还可走 14 手。短杀复查另试连续冲四。若黑改下 E11，可以最迟在第 27 手取胜。两者都是上界，最短强制胜手数仍未知。短杀复查不改变原谱和对弈记录。</p>
     <h3>操作</h3>
     <p>悬停看谱，拖动平移，滚轮或双指缩放。触屏轻点树节点后可以确认进入。可用左右方向键回看回合。在棋盘中使用方向键选择交点，按回车落子。按 Esc 可关闭浮窗或退出放大。</p>
-    <p class="sub">本页通过预计算的策略查表，完整的证书复验需运行仓库中的 verify.sh。花月与浦月名称参照中国五子棋竞赛规则附录一。</p>
+    <p class="sub">本页通过预计算的策略查表，完整的证书复验可在仓库根目录运行 make verify。花月与浦月名称参照中国五子棋竞赛规则附录一。</p>
   </div>
   <form id="jump" method="dialog" hidden>
     <label for="sequence">输入白着，或从 H8 起的完整棋序</label>

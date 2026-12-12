@@ -4,9 +4,13 @@ class PlyDirectory{
  constructor(view){
    this.v=view;this.ply=0;this.w=-1;this.pin=false;this.trace=null;this.grid=grid;
    const panel=$('branchAction');
-   for(const event of ['pointerdown','pointermove','keydown','dblclick'])panel.addEventListener(event,e=>e.stopPropagation());
+   for(const event of ['pointerdown','pointermove','dblclick','wheel'])panel.addEventListener(event,e=>e.stopPropagation());
+   panel.addEventListener('keydown',e=>{
+     e.stopPropagation();
+     if(e.key==='Escape'){e.preventDefault();this.close();view.el.focus({preventScroll:true})}
+   });
    $('branchGo').onclick=()=>this.commit();
-   $('branchClear').onclick=()=>this.close();
+   $('branchClear').onclick=()=>{this.close();view.el.focus({preventScroll:true})};
    view.el.addEventListener('keydown',e=>{
      if(e.target===view.el&&e.key==='Enter'&&this.pin&&this.enabled()){
        e.preventDefault();e.stopImmediatePropagation();this.commit();
@@ -35,7 +39,7 @@ class PlyDirectory{
  at(x,y){
    const v=this.v;
    this.pointed=null;
-   if(!this.enabled()||v.tween||v.busy||!this.current()||x<36||x>v.w-3)return 0;
+   if(!this.enabled()||v.tween||v.busy||!this.current()||x<(v.top?1:31)||x>v.w-1)return 0;
    this.pointed=v.comb.ray(x,y,3.65);
    // Even the very tip of a bundle only identifies the immediate reply.
    return this.pointed?this.nextPly():0;
@@ -53,16 +57,29 @@ class PlyDirectory{
    });
    return true;
  }
+ previewMove(w){
+   if(!this.enabled()||!this.current())return false;
+   const row=filamentPlan(state).byW.get(w);
+   if(!row||this.v.row>=0&&this.v.row!==Math.floor(w/15))return false;
+   if(this.pin&&this.w===w)return true;
+   this.click(this.nextPly(),false,{bin:row.bands.find(b=>b.end===row.end)});
+   return this.pin&&this.w===w;
+ }
  click(k,touch,hit){
    if(!hit||k!==this.nextPly()||!this.current())return;
+   if(!hit.bin||!filamentPlan(state).byW.get(hit.bin.w)?.bands.includes(hit.bin))return;
    if(this.pin&&this.w===hit.bin.w){this.commit();return}
    this.hover(hit.bin.w,hit.bin);
    this.pin=true;this.anchor=state;
    const d=game.distribution(state),b=d.bs[this.w];
    $('branchName').textContent='白 '+cell(this.w)+' → 黑 '+cell(b);
    $('branchGo').querySelector('b').textContent=d.ds[this.w]===state.q.length+2?'落子至终局':'进入下一层';
+   $('branchGo').setAttribute('aria-label',$('branchName').textContent+'，'+$('branchGo').querySelector('b').textContent);
+   $('branchAction').classList.toggle('high',hit.y>this.v.h-63);
    $('branchAction').hidden=false;
-   this.v.el.style.cursor='pointer';invalidate(this.v);
+   $('pickerPrompt').textContent='已选中，确认后落子';
+   this.v.el.style.cursor='pointer';
+   this.v.el.focus({preventScroll:true});invalidate(this.v);
  }
  commit(){
    if(!this.pin||this.anchor!==state||!this.enabled()||!this.current()||this.ply!==this.nextPly())return;
@@ -188,15 +205,26 @@ function rackFront(v,c,time){
  }
  const m=v.comb.marker;
  if(m&&v.top){
-   const pt=worldPoint(v,...coord(m.w),v.s.q.length);
-   circle(c,pt,STONE*v.a*.5,1.4,'#ffeda7');
-   const val='白 '+cell(m.w)+' · 黑 '+cell(game.distribution(v.s).bs[m.w]);
-   tab(c,clamp(pt[0],66,v.w-66),clamp(pt[1]-v.a*.5-17,13,v.h-14),val,'#fff5cd');
- }
- if(m)waistDetail(c,v,m,time);
+   const b=game.distribution(v.s).bs[m.w];
+   const pt=worldPoint(v,...coord(m.w),n),black=worldPoint(v,...coord(b),n);
+   const r=STONE*v.a*.5;
+   circle(c,pt,r,1.7,'#ffe891');
+   circle(c,pt,r+2,.8,'#ffe891a8');
+   c.setLineDash([3,3]);circle(c,black,r,.98,'#95fff2');c.setLineDash([]);
+   // Leave the board, its coordinates and the centre stone unobscured.
+   // This view already shows the full disk in the actual board plane.
+   const val=v.w<400?'白 '+cell(m.w)+' → 黑 '+cell(b)+' · '+shareLabel(m):
+      '白 '+cell(m.w)+' → 黑 '+cell(b)+'   ·   截面 '+shareLabel(m);
+   const left=n>1?(v.w-(v.w<400?84:152))*.5:v.w*.5;
+   tab(c,v.w>590?v.w*.5:left,22,val,'#ffedb9');
+ }else if(m)waistDetail(c,v,m,time);
  c.restore();
 }
 
+function shareLabel(m){
+ const pct=m.count/m.total*100;
+ return pct<.001?pct.toExponential(1)+'%':(Math.round(pct*10000)/10000).toLocaleString('zh-CN',{maximumFractionDigits:pct<1?4:2})+'%';
+}
 // A local section at the next white ply. The incoming and outgoing
 // diameters are shown in socket units (one full stone each), so the
 // small change is measurable even at the full-tree camera distance.
@@ -205,11 +233,10 @@ function waistDetail(c,v,m,time){
  const small=v.w<490;
  const w=small?140:184,h=small?126:154;
  const left=m.x<v.w*.5?v.w-w-11:(small?7:44);
- const top=clamp(m.y-1.04*h,49,v.h-h-14);
+ const top=clamp(m.y-1.04*h,52,v.h-h-(v.directory.pin&&small?68:14));
  const x=left+w*.29,cy=top+h*.51,r=w*.168,d=h*.27;
  const right=left+w*.74;
- const pct=m.count/m.total*100;
- const fraction=pct<.001?pct.toExponential(1)+'%':(Math.round(pct*10000)/10000).toLocaleString('zh-CN',{maximumFractionDigits:pct<1?4:2})+'%';
+ const fraction=shareLabel(m);
  const label='白 '+m.k+' · '+cell(m.w);
  c.save();
  c.lineCap='round';

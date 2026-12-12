@@ -119,6 +119,9 @@
  switchTree(true);newPosition(s);graph.fit();assert(graph.lines.length===17,'all deep path levels');
  for(const e of graph.lines)near(e.budget,e.rows.reduce((a,b)=>a+b.width,0),'conserved graph');
  assert($('turn').textContent==='黑方胜'&&$('ply').textContent==='第 35 手','end');
- $('reset').click();$('numbers').click();motion=saved;requestRedraw();
+ $('reset').click();$('numbers').click();
+ activate(target);
+ assert(spatial&&eq(state,q)&&eq(volume.s,q),'cover enters next 3D board');
+ $('reset').click();motion=saved;requestRedraw();
  return {checks:cnt,report,tiles:photos.size,offThread:capable,ms:performance.now()-t0};
 })()

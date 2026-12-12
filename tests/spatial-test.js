@@ -43,6 +43,22 @@
    return cnt;
  };
  report.planRoot=topTest();
+ const pick=parseMove('I9');
+ ok(!r.previewMove(112)&&!r.pin,'refuse occupied preview');
+ ok(r.previewMove(pick)&&r.previewMove(pick)&&stepIndex===0,'a shared link only pins');
+ const status=$('branchAction').getBoundingClientRect(),bounds=v.el.getBoundingClientRect();
+ ok(v.project(0,7.97,1)[1]+7<status.top-bounds.y,'all column letters above confirmation');
+ const sticky=()=>r.pin&&grid[pick].classList.contains('hintWhite')&&grid[parseMove('G9')].classList.contains('hintBlack');
+ ok(sticky(),'pin and board');
+ setMode('oblique');
+ ok(sticky(),'pin survives camera change');
+ $('numbers').click();ok(sticky(),'longest label preserves pin');$('numbers').click();
+ ok(sticky(),'clearing longest label preserves pin');
+ hoverCell(97);
+ ok(sticky(),'hover cannot silently cancel pin');
+ $('branchClear').dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+ ok(!r.pin&&state===root&&$('branchAction').hidden,'keyboard dismissal');
+ setMode('overhead');
  let positions=0;
  for(const w of d0.xs){
    const s=childOf(root,w).s,d=game.distribution(s),t=openingTile(w);
@@ -102,6 +118,11 @@
  await shot(97);
  ok(state.q.join()==='112,97,98'&&v.s===state,'choose H9');
  ok(game.distribution(v.s).xs.length===222,'children after H9');
+ $('upLayer').click();draw();
+ ok(!r.current()&&!$('resumeHere').hidden&&state!==root&&v.s===root,'ancestor review is read-only');
+ ok(!r.previewMove(parseMove('I9')),'cannot move from an inactive ancestor');
+ $('resumeHere').click();draw();
+ ok(r.current()&&$('resumeHere').hidden&&eq(state,v.s),'locate from ancestor');
  $('undo').click();ok(state===root,'undo pair');
  const far=reachPly(root,97,35,true).s;
  activate({from:v,s:far});ok(state===root,'far terminal not playable');

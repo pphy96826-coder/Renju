@@ -52,18 +52,13 @@ function filamentColour(k){
  return lightColour[k]=[hsl(0),hsl(8),hsl(4)];
 }
 function buildSections(row){
- // At any level the still-live intervals of a sorted group are adjacent.
- // Cache their coverage and first colour moment for subpixel projection.
+ // Count the paths still present at this level. An ending drops
+ // out only after its own terminal black plane.
  const sections=row.sections=[];
+ let n=0;
  for(let k=row.end;k>=1;k--){
-   let lo=Infinity,hi=0,r=0,g=0,b=0;
-   for(const band of row.bands)if(band.end>=k){
-     const [a,x,y]=filamentColour(band.end),m=band.hi-band.lo;
-     lo=Math.min(lo,band.lo);hi=Math.max(hi,band.hi);
-     r+=a*m;g+=x*m;b+=y*m;
-   }
-   const n=hi-lo;
-   sections[k]={n,dx:(lo+hi-row.count)/2-row.start,red:r/n,green:g/n,blue:b/n};
+   for(const b of row.bands)if(b.end===k)n+=b.hi-b.lo;
+   sections[k]={n};
  }
 }
 class LightBuffer{
@@ -84,45 +79,11 @@ class LightBuffer{
    }
    this.length=0;
  }
- // Integrate the intersection of a sloping strip and the pixel rows
- // along its major axis. Its projected normal width is proportional to
- // the count even when it is much narrower than a single device pixel.
- segment(x0,y0,x1,y1,dx,width,r,g,b,k,dk){
-   const {W,H,values,used}=this;
-   x0+=dx;x1+=dx;
-   if(Math.max(x0,x1)<-width||Math.min(x0,x1)>W+width||
-      Math.max(y0,y1)<-width||Math.min(y0,y1)>H+width)return;
-   const vertical=Math.abs(y1-y0)>=Math.abs(x1-x0);
-   let u=vertical?y0:x0,v=vertical?x0:y0,z=vertical?y1:x1,w=vertical?x1:y1;
-   if(z<u){k+=dk;dk=-dk;const tmp=u,q=v;u=z;v=w;z=tmp;w=q}
-   if(z-u<.00001)return;
-   const run=vertical?H:W,cross=vertical?W:H;
-   const slope=(w-v)/(z-u),half=width*.5*Math.sqrt(1+slope*slope);
-   const end=Math.min(run,Math.ceil(z)),start=Math.max(0,Math.floor(u));
-   const increment=vertical?1:W;
-   let count=this.length;
-   for(let j=start;j<end;j++){
-     const a=Math.max(u,j),d=Math.min(z,j+1),cap=d-a;
-     const f=(a+d)*.5-u,p=v+f*slope,ply=k+dk*f/(z-u);
-     const low=p-half,high=p+half;
-     const i0=Math.max(0,Math.floor(low)),i1=Math.min(cross,Math.ceil(high));
-     let q=vertical?j*W+i0:i0*W+j;
-     for(let i=i0;i<i1;i++,q+=increment){
-       const area=cap*(Math.min(high,i+1)-Math.max(low,i));
-       if(area<=0)continue;
-       const offset=q*4;
-       if(!values[offset+3])used[count++]=q;
-       values[offset]+=r*area;values[offset+1]+=g*area;
-       values[offset+2]+=b*area;values[offset+3]+=area;this.height[q]+=ply*area;
-     }
-   }
-   this.length=count;
- }
- paint(c,select,owner,glass=false){
+ paint(c,select,owner){
    const {W,H,values,used,colour}=this;
    let x0=W,x1=0,y0=H,y1=0;
    let active;
-   if(!owner.v.movingCamera&&owner.skip<0){
+   if(!owner.v.movingCamera){
      active=owner.frame;
      if(!active||active.base.length<this.length){
        const n=Math.max(512,Math.ceil(this.length*1.28));
@@ -135,20 +96,11 @@ class LightBuffer{
      if(a<=0)continue;
      x0=Math.min(x0,x);x1=Math.max(x1,x);
      y0=Math.min(y0,y);y1=Math.max(y1,y);
-     // A light-transmission curve for the glass, independent of the
-     // geometric coverage stored in values. Tiny luminous lines remain
-     // legible without inserting any extra geometry.
-     const exposure=glass?0:select?22:8.5;
-     const alpha=Math.min(1,(exposure+1)*a/(1+exposure*a));
-     const sparkle=glass?0:Math.min(.35,Math.max(0,a-.42)*.21);
-     const facet=glass?1.015:.89+.17*(x*0.61803398875%1);
-     const t=255*facet/a;
-     const r=Math.min(255,values[i]*t+sparkle*255);
-     const g=Math.min(255,values[i+1]*t+sparkle*255);
-     const b=Math.min(255,values[i+2]*t+sparkle*255);
-     colour[p]=(r|0)|(g<<8)|(b<<16)|(Math.round(alpha*255)<<24);
+     const t=258.825/a;
+     const r=Math.min(255,values[i]*t),g=Math.min(255,values[i+1]*t),b=Math.min(255,values[i+2]*t);
+     colour[p]=(r|0)|(g<<8)|(b<<16)|(Math.min(255,Math.round(a*255))<<24);
      if(active){
-       active.heights[j]=clamp(Math.round(32*(this.height[p]/a+(glass?this.phases[p]*.88:0))),0,36*32);
+       active.heights[j]=clamp(Math.round(32*(this.height[p]/a+this.phases[p]*.88)),0,36*32);
        active.points[j]=p;active.base[j]=colour[p];
      }
    }
@@ -166,31 +118,30 @@ class LightBuffer{
    }
  }
 }
-function sliceCurve(path,k,t){
- const a=path[k-1],b=path[k],p=path[Math.max(1,k-2)],q=path[Math.min(path.length-1,k+1)];
- const f=t*t,g=f*t;
- const u=1-2.5*f+1.5*g,v=.5*t+2*f-1.5*g,l=f-.5*t-.5*g,r=.5*(g-f);
- return [u*a[0]+v*b[0]+l*p[0]+r*q[0],u*a[1]+v*b[1]+l*p[1]+r*q[1]];
-}
-const pigment=new LightBuffer();
 class TreeInk{
- constructor(){this.ends=new Float64Array(36);this.total=0;this.buffer=pigment}
- prepare(c,v,ys,plan,left,width,filter=-1,only=null,skip=-1){
-   this.c=c;this.v=v;this.ys=ys;this.plan=plan;this.only=only;this.skip=skip;
+ constructor(){this.ends=new Float64Array(36);this.total=0}
+ prepare(c,v,plan,filter=-1,only=null){
+   this.c=c;this.v=v;this.plan=plan;this.only=only;
    this.total=0;this.ends.fill(0);this.budget=trunkBudget(v,plan);this.paths=[];
    this.unit=this.budget/plan.total;
    for(const row of only?[only]:plan.rows){
-     if(row.w===skip||filter>=0&&Math.floor(row.w/15)!==filter)continue;
+     if(filter>=0&&Math.floor(row.w/15)!==filter)continue;
      if(!row.sections)buildSections(row);
      this.total+=row.count;
      for(const band of row.bands)this.ends[band.end]+=band.hi-band.lo;
-     const path=new Array(row.end+1);
-     for(let k=1;k<=row.end;k++)path[k]=branchPosition(v,plan,row,k);
+     // During a transition no branch is interactive. Project only the
+     // visible fibres. Rebuild the hit index once the camera comes to rest.
+     let path=null;
+     if(!v.movingCamera||only){
+       path=new Array(row.end+1);
+       for(let k=1;k<=row.end;k++)path[k]=branchPosition(v,plan,row,k);
+     }
      this.paths.push({row,path});
    }
    return this;
  }
  render(amount=0){
+   if(!this.only)this.projected=null;
    if(this.v.renderer.active)this.v.renderer.prepare(this,amount);
    if(!this.v.renderer.active)crystalScene(this,amount);
  }
@@ -247,16 +198,11 @@ class Comb{
    this.ctx=v.el.querySelector('.liquid').getContext('2d');
    this.skin=layer(1,1);this.ink=this.skin.getContext('2d');
    this.idle=new TreeInk();this.drawn=new TreeInk();
-   this.context=layer(1,1);this.past=new TreeInk();
    this.last='';this.t=0;this.shift=0;this.velocity=0;
    this.pickKey='';this.meaning='';this.count=0;this.endMark=0;this.remembered=0;
    this.legendKey='';this.cap=null;
  }
  side(){return this.v.directory.enabled()}
- sideX(w,s=this.v.s){
-   const p=filamentPlan(s),row=p.byW.get(w);
-   return (branchPosition(this.v,p,row,row.end)[0]-this.v.hx)/this.v.a+this.v.cx;
- }
  setReadout(s,tag,w,number){
    const total=number??terminalCount(boardShape(s));
    const key=positionKey(s)+'/'+tag+'/'+total;
@@ -291,8 +237,7 @@ class Comb{
      const value={w,s,n,path,white:path[1],black:path[2],width:count*unit,lng:end,profile:row.profile,bands};
      rows.push(value);
      for(const b of bands){
-       const dx=0;
-       v.hits.push({parent:s,w,ply:b.end,leaf:true,aggregate:b.end>n+2,amount:b.hi-b.lo,x:lane[b.end][0]+dx,y:lane[b.end][1],rad:2.7});
+       v.hits.push({parent:s,w,ply:b.end,leaf:true,aggregate:b.end>n+2,amount:b.hi-b.lo,x:lane[b.end][0],y:lane[b.end][1],rad:2.7});
      }
    }
    return layout;
@@ -302,16 +247,9 @@ class Comb{
    if(this.skin.width!==dst.width||this.skin.height!==dst.height){
      this.skin.width=dst.width;this.skin.height=dst.height;
    }
-   const ys=this.ys=Array.from({length:36},(_,i)=>v.project(0,0,i)[1]);
+   this.ys=Array.from({length:36},(_,i)=>v.project(0,0,i)[1]);
    this.last='';this.backgroundKey='';
-   v.anchors=v.tween?.type==='join'&&v.pose!=='sideways'?Array.from({length:36},(_,k)=>ownerAt(v,filamentPlan(v.s),k)):null;
-   if(v.s.parent&&!v.movingCamera){
-     const back=this.context;
-     if(back.width!==dst.width||back.height!==dst.height){
-       back.width=dst.width;back.height=dst.height;
-     }
-
-   }
+   v.anchors=v.tween?.type==='join'?Array.from({length:36},(_,k)=>ownerAt(v,filamentPlan(v.s),k)):null;
    this.rest(v.s);
    this.worldPaths=this.idle.paths;
    return this.branchIndex(v.s,this.idle);
@@ -321,13 +259,14 @@ class Comb{
    const row=eq(s,v.s)?v.row:-1;
    const key=positionKey(s)+'/'+row;
    if(this.backgroundKey!==key){
-     this.idle.prepare(v.base,v,this.ys,filamentPlan(s),0,0,row).render();
+     this.idle.prepare(v.base,v,filamentPlan(s),row).render();
      this.backgroundKey=key;
    }
  }
- // Intersect the viewing ray with the actual projected lines. At a
- // crossing pick a front-facing segment. Exclude every finished band.
- ray(x,y,radius=3.25,ply=0){
+ // Screen-space broad phase uses each volume's changing radius.
+ // Depth orders overlaps. Resolve the selected section against that
+ // branch's rendered fibres so the caption identifies a real ending.
+ ray(x,y,radius=3.25){
    const v=this.v,plan=filamentPlan(v.s);
    if(v.top){
      const x0=(x-v.hx)/v.a+v.cx,y0=(y-v.hy)/v.a+v.cy;
@@ -338,33 +277,32 @@ class Comb{
      if(!row||v.row>=0&&v.row!==b+7)return;
      return {bin:row.bands.find(b=>b.end===row.end),k:plan.n+1,depth:0};
    }
-   const flat=false;
-   const unit=flat?trunkBudget(v,plan)/plan.total:0;
    let best,score=Infinity;
+   const edge=radius+v.a*STONE*.5;
    for(const {row,path} of this.worldPaths||[]){
-     const mid=row.start+row.count/2,edge=radius+(flat?unit*row.count*.5:v.a*.45);
-     for(let j=ply||plan.n+1;j<=(ply||row.end);j++){
-       if(j>row.end||j<=plan.n)continue;
-       const a=path[ply?j:j-1],b=path[j];
-       if(x<Math.min(a[0],b[0])-edge||x>Math.max(a[0],b[0])+edge)continue;
-       if(!ply&&(y<Math.min(a[1],b[1])-edge||y>Math.max(a[1],b[1])+edge))continue;
+     if(!path)continue;
+     for(let j=plan.n+1;j<=row.end;j++){
+       const a=path[j-1],b=path[j];
+       if(x<Math.min(a[0],b[0])-edge||x>Math.max(a[0],b[0])+edge||
+          y<Math.min(a[1],b[1])-edge||y>Math.max(a[1],b[1])+edge)continue;
        const dx=b[0]-a[0],dy=b[1]-a[1],den=dx*dx+dy*dy;
-       for(const bin of row.bands){
-         if(bin.end<j)continue;
-         const offset=unit*((bin.hi+bin.lo)*.5-mid);
-         const f=ply?1:clamp(((x-a[0]-offset)*dx+(y-a[1])*dy)/(den||1),0,1);
-         const u=x-a[0]-dx*f-offset,t=ply?0:y-a[1]-dy*f;
-         const d=Math.max(0,Math.hypot(u,t)-(flat?(bin.hi-bin.lo)*unit*.5:branchRadius(v,plan,row,j)));
-         if(d>radius)continue;
-         const depth=mix(a[2],b[2],f);
-         const e=d-depth*.004+Math.abs(u)*.001;
-         if(e<score){score=e;best={bin,k:ply||Math.max(plan.n+1,j-Number(f<.5)),depth}}
+       const f=clamp(((x-a[0])*dx+(y-a[1])*dy)/(den||1),0,1);
+       const u=x-a[0]-dx*f,t=y-a[1]-dy*f,k=j-1+f;
+       const r=branchRadius(v,plan,row,k);
+       const dist=Math.hypot(u,t),d=Math.max(0,dist-r);
+       if(d>radius)continue;
+       const depth=mix(a[2],b[2],f);
+       const e=d-depth*.004+dist*.0006;
+       if(e<score){
+         score=e;best={row,k,depth};
        }
      }
    }
-   return best;
+   if(!best)return;
+   const {row,k,depth}=best;
+   const bin=nearestEnd(this.idle,row,k,x,y)||row.bands.find(b=>b.end===row.end);
+   return {bin,k:Math.max(plan.n+1,Math.round(k)),depth};
  }
- atThread(x,k,slop=0){return this.ray(x,0,slop,k)?.bin}
 
  // A label, separate from the data pixels, lets a reader inspect even
  // the rarest endings without artificially widening any thread.
@@ -433,7 +371,6 @@ class Comb{
    const tag=d.ply||base.q.length;
    this.setReadout(s,tag,w,row?row.count:this.idle.total);
    const dt=clamp((time-this.t)*.001,0,.04);this.t=time;
-   const ys=this.ys;
    if(!row){
      this.describe(this.idle,this.backgroundKey,base.finish);
      this.marker=null;
@@ -458,7 +395,7 @@ class Comb{
    if(v.base.canvas.style.opacity!=='0.125')v.base.canvas.style.opacity='.125';
    const stamp=key+'|'+v.mark;
    if(this.last!==stamp){
-     this.drawn.prepare(this.ink,v,ys,this.idle.plan,0,0,-1,row);
+     this.drawn.prepare(this.ink,v,this.idle.plan,-1,row);
      this.last=stamp;this.drawKey='';
    }
    const p=Math.round(this.shift*500);

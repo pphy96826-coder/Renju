@@ -80,12 +80,15 @@ class Camera {
      const panButton=!!this.directory&&(e.button===1||e.button===2);
      if(!ready||e.button!==0&&!panButton)return;
      if(panButton)e.preventDefault();
-     this.drop();this.touch.set(e.pointerId,coords(e));
+     const travelling=!!this.directory&&!!this.tween;
+     if(!travelling)this.drop();
+     this.touch.set(e.pointerId,coords(e));
      el.setPointerCapture(e.pointerId);
      if(this.touch.size===1){
        this.startPos=coords(e);this.drag=false;this.panButton=panButton;
+       this.ignoreClick=travelling;
        const k=this.directory?.at(...this.startPos);
-       this.pressed=panButton?null:k?{shelf:k,pointed:this.directory.pointed?{...this.directory.pointed,x:this.startPos[0]}:null}:
+       this.pressed=panButton?null:k?{shelf:k,pointed:this.directory.pointed?{...this.directory.pointed,x:this.startPos[0],y:this.startPos[1]}:null}:
          this.directory?.enabled()?null:this.hit(...this.startPos);
      }else this.drag=true;
      invalidate(this);
@@ -97,6 +100,7 @@ class Camera {
        const old=pinch();this.touch.set(e.pointerId,xy);const now=pinch();
        const past=this.drag;
        if(past||dist(this.startPos,xy)>5){
+         if(this.tween)this.drop();
          this.drag=true;el.classList.add('drag');
          if(!past&&this.directory&&!this.directory.pin)this.directory.close();
          if(this.touch.size>1)this.zoom(old[0],old[1],now[2]/old[2]);
@@ -115,7 +119,7 @@ class Camera {
      if(!this.touch.delete(e.pointerId))return;
      if(!this.touch.size){
        this.el.classList.remove('drag');
-       if(!this.drag&&e.type==='pointerup'){
+       if(!this.drag&&!this.ignoreClick&&e.type==='pointerup'){
          const item=this.pressed;
          if(item?.shelf)this.directory.click(item.shelf,e.pointerType==='touch',item.pointed);
          else if(!item&&this.directory?.pin&&e.button===0)this.directory.close();

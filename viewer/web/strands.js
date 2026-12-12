@@ -55,22 +55,22 @@ function gatherAt(plan,row,ply,amount=1){
  const d=1-Math.abs(ply-(plan.n+1));
  return mix(1,Math.sqrt(row.count/plan.total),ease3(d)*amount);
 }
-function viewBasis(ink,amount,steps=2){
- const {v,plan,only}=ink,px=ink.c.canvas.width/v.w,py=ink.c.canvas.height/v.h;
+function viewBasis(ink,amount,steps=2,target=ink.c){
+ const {v,plan,only}=ink,px=target.canvas.width/v.w,py=target.canvas.height/v.h;
  const by=v.by,ay=v.ay,bx=v.bx,ax=v.ax;
  const end=plan.s.finish;
- const basis=[],side=false;
+ const basis=[];
  const span=end-plan.n,n=plan.n;
  const slices=Math.max(steps,Math.ceil(steps*35/span));
  const put=k=>{
    const u=clamp((k-n)/plan.spread,0,1);
-   const rot=side?0:.085*Math.sin(TAU*u)*Math.sin(Math.PI*u);
+   const rot=.085*Math.sin(TAU*u)*Math.sin(Math.PI*u);
    const co=Math.cos(rot),si=Math.sin(rot);
    const a=bx*co-ax*si,b=bx*si+ax*co;
    const owner=ownerAt(v,plan,k);
    const origin=worldPoint(v,owner?owner[0]:0,owner?owner[1]:0,k);
    const r=pitchAt(plan,k)*v.a*(owner?owner[2]:1);
-   const size=(side?BOARD_SPAN/224:STONE)*r*px;
+   const size=STONE*r*px;
    const factor=gatherAt(plan,only,k,amount);
    basis.push({k,x:origin[0]*px,y:origin[1]*py,z:origin[2]*v.a*px,
      xx:r*a*px,xz:-r*b*px,yx:r*b*by*py,yz:r*a*by*py,zx:r*b*ay*px,zz:r*a*ay*px,
@@ -81,7 +81,7 @@ function viewBasis(ink,amount,steps=2){
    const N=k<n?1:Math.min(48,Math.max(k<n+2&&only?12:1,slices));
    for(let i=1;i<=N;i++)put(k+i/N);
  }
- return {basis,px,py,side};
+ return {basis,px,py};
 }
 function travelRays(row){
  if(row.travel)return row.travel;
@@ -90,4 +90,43 @@ function travelRays(row){
    const end=i===1?row.end:band.end;
    return {x,z:i===1?.52:-.31,end,tag:.15+.33*i,opacity:.97,rgb:filamentColour(end)};
  });
+}
+
+// The projected disk fits in the square of side diameter. If all
+// vertices stay on the same side of the screen, no segment intersects.
+function inWindow(row,basis,W,H){
+ let sides=15;
+ for(const p of basis){
+   if(p.k>row.end)break;
+   const x=p.x+p.xx*row.x+p.xz*row.z,y=p.y+p.yx*row.x+p.yz*row.z;
+   const r=p.diameter*.52+4;
+   sides&=(x<-r?1:x>W+r?2:0)|(y<-r?4:y>H+r?8:0);
+   if(!sides)return true;
+ }
+ return false;
+}
+function nearestEnd(ink,row,k,mx,my){
+ const record=ink.projected;
+ if(!record||row.bands.length===1)return row.bands[0];
+ const {basis,px,py}=record.view;
+ const radius=.5*STONE;
+ let closest=Infinity,bin=null;
+ for(const f of samplesFor(row,record.goal).list){
+   if(f.end<k-.55)continue;
+   const x=row.x+f.x*radius,z=row.z+f.z*radius;
+   let u,t;
+   for(const a of basis){
+     if(a.k<k-1.75)continue;
+     if(a.k>k+1.75||a.k>f.end)break;
+     const s=(a.x+a.xx*x+a.xz*z)/px-mx,b=(a.y+a.yx*x+a.yz*z)/py-my;
+     if(u!==undefined){
+       const dx=s-u,dy=b-t;
+       const q=clamp(-(u*dx+t*dy)/(dx*dx+dy*dy||1),0,1);
+       const d=(u+q*dx)**2+(t+q*dy)**2;
+       if(d<closest){closest=d;bin=f.bin}
+     }
+     u=s;t=b;
+   }
+ }
+ return bin;
 }

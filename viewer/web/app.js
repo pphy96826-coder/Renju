@@ -50,7 +50,7 @@ function bindPage(){
  $('explore').onclick=()=>goToGame('graph');
  for(const b of document.querySelectorAll('[data-open]')){
    const p=parseMove(b.dataset.open);
-   b.onclick=()=>{newPosition(childOf(game.root,p).s);goToGame('art')};
+   b.onclick=()=>{newPosition(childOf(game.root,p).s);goToGame('volume')};
    b.onpointerenter=e=>{
      if(!ready||e.pointerType==='touch')return;
      const n=childOf(game.root,p).s;
@@ -138,10 +138,21 @@ async function initialise(){
  if(!front.showing&&$('hero').getBoundingClientRect().bottom<0)$('waiting').hidden=true;
  if(window.requestIdleCallback)requestIdleCallback(()=>{if(window.Worker)startTiles()},{timeout:1250});
  const params=new URLSearchParams(location.search);
- const s=params.get('moves');
+ const s=params.get('moves'),pick=params.get('select');
  if(!s&&params.get('case')==='o10')loadCase();
  if(s)try{const [g,cut]=parseLine(s);numbers=params.has('counts');newPosition(g,cut);goToGame(params.get('view')||'volume');
-   if(params.has('review')&&!cut&&!g.term)startReview();}catch(e){notify(e.message)}
+   if(params.has('review')&&!cut&&!g.term)startReview();}catch(e){notify(e.message);requestRedraw();return}
+ // A link may pin the *next* move for inspection. Only a user's explicit
+ // confirmation plays it. Never infer a response from the URL.
+ if(pick&&spatial){
+   try{
+     const w=parseMove(pick.toUpperCase());
+     if(!s)goToGame('volume');
+     volume.orient('overhead');
+     if(!volume.directory.previewMove(w))notify('这个局面不能选择该点。');
+     if(matchMedia('(max-width:790px)').matches)$('panel').scrollIntoView({behavior:'instant',block:'center'});
+   }catch(e){notify(e.message)}
+ }
  requestRedraw();
 }
 document.addEventListener('DOMContentLoaded',()=>{

@@ -510,3 +510,34 @@ footer a:hover{color:white}
 .branchAction button:hover{background:#57d9c91c}
 .branchAction .ico{width:16px}#branchClear .ico{width:15px}
 @media(max-width:460px){.branchAction{font-size:12px}#branchGo{padding-inline:10px 6px}#branchName{margin-right:4px}}
+
+#resumeHere{left:50%;right:auto;top:auto;bottom:12px;transform:translateX(-50%);padding:10px 16px;
+ border-color:#8ae9db90;background:linear-gradient(110deg,#184053f5,#10243cf7);box-shadow:0 4px 15px #020e2482;white-space:nowrap}
+#resumeHere:hover,#resumeHere:focus-visible{background:#1a4a61}
+#volume .branchAction{box-shadow:0 8px 24px #020b1cbb,0 0 25px #74faff22,inset 0 1px #e6fffc54}
+#branchGo b{padding:6px 8px;border-radius:16px;background:#74ffe619}
+#branchGo:focus-visible b,#branchGo:hover b{color:#06162b;background:#88f8e8}
+
+#volume:focus-visible{outline:1px solid #6feeda66;outline-offset:-2px;border-radius:16px}
+#volume .branchAction{bottom:6px}
+#volume .branchAction.high{bottom:auto;top:48px}
+#volume .pathChip:active{transform:none}
+#volume #resumeHere:active{transform:translateX(-50%)}
+#volume .branchAction:focus-within{border-color:var(--mint)}
+@media(max-width:460px){
+ #volume .pathChip{font-size:11px;padding:6px 8px}
+ #volume .branchAction button{min-height:38px}
+}
+
+/* The "全树" control already performs the zoom bar's fit action. */
+@media(max-width:530px){
+ .inSpace #liveZoom .fit{display:none}
+ .inSpace #liveZoom{padding:2px}
+ .inSpace #liveZoom .zText{min-width:42px;font-size:11px}
+ #panel.inSpace .footbar{justify-content:space-between}
+}
+@media(max-width:440px){
+ #upLayer span:not(.ico){display:none}
+ #volume #upLayer{gap:4px}
+ .inSpace #liveZoom .zText{min-width:40px}
+}

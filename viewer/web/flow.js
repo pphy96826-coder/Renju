@@ -37,9 +37,9 @@ function strandRank(count,d){
  if(d.hi<=d.lo)return 0;
  return limit(Math.log(count/d.lo)/Math.log(d.hi/d.lo),0,1);
 }
-// Left to right in the side view, pull successive Chebyshev rings away
-// from H8. A 180-degree rotation moves a half-ring onto the opposite
-// side. The plan view always uses the exact intersections.
+// Assign integer history intervals by Chebyshev ring around H8. This
+// ordering is independent of projection. Both horizontal dimensions
+// of the 3D geometry always use the actual board coordinates.
 function ringOrder(w){
  const x=w%15-7,y=Math.floor(w/15)-7,r=Math.max(Math.abs(x),Math.abs(y));
  if(!r)return 0;

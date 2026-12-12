@@ -1,5 +1,5 @@
 // At a black node, slot j is a terminal exactly 2*j plies later.
-// counts counts histories (not boards); mass counts conserved edge widths.
+// The first vector counts ordered histories. The next is the fraction of each length.
 // The cache key includes the real ply. One compressed record may be
 // reachable at different plies with different numbers of empty squares.
 let layers;

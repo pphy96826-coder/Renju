@@ -57,7 +57,10 @@ class DepthView extends Camera{
      this.dragPan=!this.dragPan;btnState($('dragMode'),this.dragPan);
      $('dragMode').lastChild.textContent=this.dragPan?'平移':'旋转';
    };
-   $('upLayer').onpointerdown=e=>e.stopPropagation();
+   for(const button of [$('upLayer'),$('resumeHere')]){
+     for(const e of ['pointerdown','pointermove'])button.addEventListener(e,evt=>evt.stopPropagation());
+   }
+   $('resumeHere').onclick=()=>{this.locate();this.el.focus({preventScroll:true})};
    $('upLayer').onclick=()=>{if(this.s.parent)this.show(this.s.parent,true)};
    this.el.addEventListener('wheel',e=>{
      this.busy=true;clearTimeout(this.busyTimer);
@@ -136,15 +139,21 @@ class DepthView extends Camera{
    else if(this.s.parent&&!includesPath(this.s,state))this.fit();
    // A board move changes only the active path. Camera, expanded
    // neighbours and world coordinates are independent of board history.
-   this.mark='';this.focus=null;invalidate(this);
+   this.refresh();
  }
- zoomText(){return (this.s.parent?'层'+this.s.q.length+' · ':'')+pctText(this.z)}
+ zoomText(){return (this.s.parent&&this.w>=480?'层'+this.s.q.length+' · ':'')+pctText(this.z)}
  refresh(){
    this.mark='';this.focus=null;
    $('rowCut').value=String(this.row);
    for(const p of Object.keys(presets3))btnState($(p),this.pose===p||this.pose==='free'&&p==='oblique');
+   const browsing=!eq(this.s,state.term||half?state.parent:state);
+   $('resumeHere').hidden=!browsing;
+   if(browsing)$('resumeHere').lastElementChild.textContent=state.term?'回到终局':half?'回到当前手':'回到本局选点';
    $('upLayer').hidden=!this.s.parent;
-   if(this.s.parent)$('upLayer').innerHTML=icon('undo')+'上一级 · '+(this.s.q.length-2)+' 手';
+   if(this.s.parent){
+     $('upLayer').innerHTML=icon('undo')+'上一级<span> · '+(this.s.q.length-2)+' 手</span>';
+     $('upLayer').title='回看第 '+(this.s.q.length-2)+' 手，保留当前棋序';
+   }
    invalidate(this);
  }
  orient(pose){
@@ -183,7 +192,7 @@ class DepthView extends Camera{
  camera(){
    this.ax=Math.sin(this.yaw);this.bx=Math.cos(this.yaw);
    this.ay=Math.sin(this.tilt);this.by=Math.cos(this.tilt);
-   if(this.directory.enabled()){
+   {
      // The model has three physical axes. Every orbit rotates both the
      // board planes and the fibres about the active subtree. Pan is in
      // screen coordinates and the zoom factor is uniform in all axes.
@@ -192,9 +201,11 @@ class DepthView extends Camera{
      const plan=filamentPlan(this.s);carve(plan);
      const pitch=Math.max(1,Math.min(room/24.95,(this.h-45)/24));
      const aerial=ease3((this.by-.60)/.4);
-     const square=Math.min((this.w-48)/16.6,(this.h-59)/16.6);
+     // Reserve the axis labels and a fixed confirmation strip even
+     // before a move is pinned. A click never shifts its own target.
+     const square=Math.max(1,Math.min((this.w-45)/16.45,(this.h-108)/16.2));
      this.unit=plan.final?this.stone/STONE:mix(pitch,square,aerial);
-     this.a=this.scale();this.hx=this.w*.5+7;this.hy=this.h*.5;
+     this.a=this.scale();this.hx=this.w*.5+7;this.hy=this.h*.5-16*aerial;
      const span=Math.max(2,(this.h-62-this.unit*4.32)/(this.s.finish-this.s.q.length));
      this.rise=span*this.vZoom/this.unit;
      if(this.tween?.type==='join'){
@@ -221,14 +232,7 @@ class DepthView extends Camera{
  anchor(){return [this.hx,this.hy]}
  zoom(x,y,k){
    this.camera();
-   if(this.comb.side()){
-     if(this.directory.ply&&!this.directory.pin)this.directory.close();
-     const prev=this.scale();
-     this.z=clamp(this.z*k,this.low,this.high);
-     const shift=1/prev-1/this.scale();
-     this.cx+=(x-this.hx)*shift;this.cy+=(y-this.hy)*shift;
-     this.normalize();invalidate(this);return;
-   }
+   if(this.directory.ply&&!this.directory.pin)this.directory.close();
    const prev=this.scale();
    this.z=clamp(this.z*k,this.low,this.high);
    const shift=1/prev-1/this.scale();
@@ -252,7 +256,7 @@ class DepthView extends Camera{
    if(top){
      if(this.pose==='overhead'){
        for(let i=-7;i<=7;i++){
-         type3(c,at(i,7.98,1),String.fromCharCode(72+i),12,'#d2ecff');
+         type3(c,at(i,7.97,1),String.fromCharCode(72+i),12,'#d2ecff');
          type3(c,at(-8.0,i,1),8-i,12,'#add5f0');
        }
      }
@@ -308,7 +312,7 @@ class DepthView extends Camera{
    $('treePos').textContent=this.s.parent?(name||'第 '+n+' 手')+' · '+movePair(this.s):'黑 1 · H8';
    $('branchInfo').textContent=this.row<0?d.xs.length+' 个白应':
       d.xs.filter(w=>Math.floor(w/15)===this.row).length+' / '+d.xs.length+' 个白应';
-   $('heightKey').textContent=matchMedia('(pointer:coarse)').matches?'轻点预览 · 再点进入':'单击预览 · 双击进入';
+   $('heightKey').textContent=!$('resumeHere').hidden?'回看中 · 定位后继续':matchMedia('(pointer:coarse)').matches?'轻点预览 · 再点进入':'单击预览 · 双击进入';
    displayLegend(this.s);
  }
  draw(time){

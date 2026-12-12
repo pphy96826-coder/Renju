@@ -221,7 +221,8 @@ class FilamentRenderer{
    const selected=!!ink.only,slot=Number(selected);
    const target=this.target(slot);
    const quick=v.movingCamera&&!selected;
-   const {basis,px}=viewBasis(ink,amount,quick?1:2);
+   const view=viewBasis(ink,amount,quick?1:2);
+   const {basis,px}=view;
    if(basis.length>512)throw Error('Basis table overflow');
    const last=new Int32Array(36);
    let horizon=1;
@@ -233,10 +234,12 @@ class FilamentRenderer{
      horizon=Math.max(horizon,Math.abs(p.z)+10.6*(Math.abs(p.zx)+Math.abs(p.zz)));
    }
    const goal=quick?12:Math.min(176,Math.max(36,resolutionFor(v)*2));
+   if(!quick&&!selected)ink.projected={view,goal};
    let arr=this.rays,len=0,count=0;
    const order=ink.paths.slice().sort((a,b)=>
      v.ay*((a.row.x-b.row.x)*v.ax+(a.row.z-b.row.z)*v.bx));
    for(const {row} of order){
+     if(!selected&&!inWindow(row,basis,this.w,this.h))continue;
      const samples=samplesFor(row,goal).list;
      const extra=12*samples.length;
      if(len+extra>=arr.length){

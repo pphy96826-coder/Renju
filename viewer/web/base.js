@@ -144,7 +144,9 @@ function preview(item,x,y,pin=false){
  p.style.top=clamp(pin?(innerHeight-h)/2:y-h*.47,9,innerHeight-h-9)+'px';
 }
 function dismissTip(){
- pointAtBoard(null);
+ const d=volume?.directory;
+ if(spatial&&d?.pin&&d.current()&&d.anchor===state)pointAtBoard(childOf(state,d.w));
+ else pointAtBoard(null);
  $('popup').hidden=true;$('popup').classList.remove('pinned');tipItem=null;
 }
 $('popCancel').onclick=dismissTip;

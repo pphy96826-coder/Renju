@@ -2,42 +2,21 @@
 // A whole child board (A through O plus two half stones) has exactly
 // the diameter of the selected socket before expanding into local units.
 const STONE=.90, BOARD_SPAN=14+STONE, CHILD_SCALE=STONE/BOARD_SPAN;
-const STEM=STONE*.5, SIDE_BUDGET=7.9;
 function carve(plan){
  if(plan.carved)return;
  let maximum=0;
  for(const row of plan.rows){
    const [x,z]=coord(row.w);
-   row.x=x;row.z=z;row.r=Math.max(Math.abs(x),Math.abs(z));
-   row.midAngle=Math.atan2(z,x);row.mass=row.count/plan.total;
+   row.x=x;row.z=z;
    maximum=Math.max(maximum,row.count);
-   // Every unselected socket has the same envelope. Mass only divides
-   // space inside it into its actual terminal classes.
-   for(const bin of row.bands){
-     const count=bin.hi-bin.lo;
-     const t=(bin.lo-row.start+count*.5)/row.count;
-     const angle=TAU*t+row.midAngle;
-     bin.mass=count/plan.total;
-     bin.local=count/row.count;
-     bin.u=t-.5;
-     const scale=(1-Math.sqrt(bin.local))*.94;
-     bin.x=scale*Math.cos(angle);bin.z=scale*Math.sin(angle);
-   }
  }
  plan.maximum=maximum;plan.final=maximum===1;
  plan.spread=Math.max(2,Math.min(13,...plan.bands.map(b=>b.end-plan.n)));
- plan.unitRadius=STEM;
  plan.carved=true;
 }
 function trunkBudget(v,p=filamentPlan(v.s)){
  carve(p);
  return v.a*STONE;
-}
-// The pulled (compacted) cross-section uses a common area per physical
-// history across siblings. The surviving count steps down only on a win.
-function threadDiameter(v,p){return v.a*STONE/Math.sqrt(p.total)}
-function compactDiameter(v,p,row,k){
- return threadDiameter(v,p)*Math.sqrt(row.sections[Math.min(k,row.end)].n);
 }
 function pitchAt(p,k){
  // One common coordinate transform for the entire ply keeps the row
@@ -46,24 +25,23 @@ function pitchAt(p,k){
  return mix(CHILD_SCALE,1,unfold);
 }
 function branchRadius(v,p,row,k){return v.a*STONE*.5*pitchAt(p,k)}
-function pillar(plan,row,k,bin){
+function pillar(plan,row,k){
  const span=plan.spread;
  const u=clamp((k-plan.n)/span,0,1);
  const pitch=pitchAt(plan,k);
  const a=.085*Math.sin(TAU*u)*Math.sin(Math.PI*u);
  const co=Math.cos(a),si=Math.sin(a);
- const x=row.x+(bin?bin.x*STONE*.5:0),z=row.z+(bin?bin.z*STONE*.5:0);
+ const x=row.x,z=row.z;
  return [pitch*(x*co-z*si),pitch*(z*co+x*si)];
 }
-function positions(plan,row,bin=null){
- const source=bin||row;
- if(source.points)return source.points;
- const end=source.end,points=new Float32Array((end+1)*2);
+function positions(plan,row){
+ if(row.points)return row.points;
+ const end=row.end,points=new Float32Array((end+1)*2);
  for(let k=1;k<=end;k++){
-   const [x,z]=pillar(plan,row,k,bin);
+   const [x,z]=pillar(plan,row,k);
    points[k*2]=x;points[k*2+1]=z;
  }
- source.points=points;
+ row.points=points;
  return points;
 }
 function childCoordinates(plan,row,k,x,z){
@@ -230,25 +208,31 @@ function seal(b,x,y,z,r,depth,rgb,k){
    }
  }
 }
-let crystalBuffer;
+let crystalBuffer,travelBuffer;
 function crystalScene(ink,amount){
  const {v,plan,only,c}=ink;
  if(only)ink.markerPath=ink.paths[0].path;
- const buffer=crystalBuffer??=new CrystalBuffer();
  const quick=v.movingCamera&&!only;
- const {basis,side,px}=viewBasis(ink,amount,quick?1:2);
- buffer.begin(c);
+ // Limit the fallback's fill rate only while the camera is moving.
+ // The normal pixel grid and interaction geometry are never rescaled.
+ const target=quick?motionRaster(c,ink):c;
+ const buffer=quick?(travelBuffer??=new CrystalBuffer()):(crystalBuffer??=new CrystalBuffer());
+ const view=viewBasis(ink,amount,quick?1:2,target);
+ const {basis,px}=view;
+ buffer.begin(target);
  const goal=resolutionFor(v,false,quick);
+ if(!quick&&!only)ink.projected={view,goal};
  let physical=0;
  const caps=[];
  for(const {row} of ink.paths){
-   const x0=side?ringOrder(row.w)*BOARD_SPAN/224:row.x,z0=side?0:row.z;
-   const single=row.count===1&&!side;
+   const x0=row.x,z0=row.z;
+   const single=row.count===1;
+   if(!only&&!inWindow(row,basis,buffer.W,buffer.H))continue;
    const samples=quick&&!single?travelRays(row):samplesFor(row,goal).list;
    for(const ray of samples){
      const {end,tag,opacity,rgb}=ray;
      const phase=(tag-.5)*1.29;
-     const dx=ray.x*(side?BOARD_SPAN/224:STONE)*.5,dz=ray.z*(side?0:STONE)*.5;
+     const dx=ray.x*STONE*.5,dz=ray.z*STONE*.5;
      let X=0,Y=0,Z=0,R=0,k=1;
      const tint=.74+.23*tag,gleam=Math.pow(1-Math.abs(.44-tag)*1.46,8)*.31;
      const r=rgb[0]*tint+gleam,g=rgb[1]*tint+gleam,b=rgb[2]*tint+gleam;
@@ -276,6 +260,21 @@ function crystalScene(ink,amount){
    }
  }
  for(const q of caps)seal(buffer,...q);
- buffer.paint(c,!!only,ink,true);
+ buffer.paint(target,!!only,ink);
+ if(target!==c){
+   c.setTransform(1,0,0,1,0,0);
+   c.clearRect(0,0,c.canvas.width,c.canvas.height);
+   c.drawImage(target.canvas,0,0,c.canvas.width,c.canvas.height);
+ }
  ink.sampleCount=physical;ink.caps=caps;
+}
+
+function motionRaster(c,ink){
+ const {width:w,height:h}=c.canvas;
+ const q=Math.min(1,Math.sqrt(132000/(w*h)));
+ if(q>.956)return c;
+ const W=Math.round(w*q),H=Math.round(h*q);
+ let image=ink.motionRaster;
+ if(!image||image.width!==W||image.height!==H)image=ink.motionRaster=layer(W,H);
+ return image.getContext('2d');
 }
