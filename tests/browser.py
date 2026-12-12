@@ -26,8 +26,11 @@ def main():
         tab.goto(args.url)
         tab.locator('#waiting').wait_for(state='hidden')
         print('WebGL2',tab.evaluate('!!front.batch.gl'))
-        print(tab.evaluate((BASE/'tests/checks.js').read_text()))
+        tab.evaluate("()=>{if(numbers)$('numbers').click();resetGame()}")
+        for name in ('projection','spatial-test','checks'):
+            print(name,tab.evaluate((BASE/'tests'/(name+'.js')).read_text()))
         if args.bench:
+            print('3D',tab.evaluate((BASE/'tests/perf3.js').read_text()))
             tab.evaluate("""()=>{const f=front.draw.bind(front);window.pts=[];
               front.draw=t=>{let before=performance.now();f(t);pts.push([before,performance.now()-before,t])};}""")
             for scale in [1,2.85,4,8,13,16,19,30,53,0]:

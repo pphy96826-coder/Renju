@@ -1,0 +1,319 @@
+// Renju tactical leaf. Candidate selection is selective unless the exact pass is requested.
+// All accepted non-forcing moves cover the entire board and a White pass.
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cstring>
+#include <memory>
+#include <sstream>
+#include <string>
+#include <unordered_map>
+#include <vector>
+extern "C" {
+#include "rules.h"
+}
+namespace {
+using namespace std;
+constexpr int N=225, PASS=225;
+using List=vector<int>;
+struct Window {int t[5];};
+struct Tables {
+    vector<Window> lines;
+    vector<int> near[N],touch[N];
+    Tables(){
+        for(int p=0;p<N;++p){
+            for(int q=0;q<N;++q){
+                int x=abs(p%15-q%15),y=abs(p/15-q/15);
+                if(max(x,y)<=3 || (max(x,y)==4 && (!x||!y||x==y))) near[p].push_back(q);
+            }
+            for(auto [dx,dy]:{pair<int,int>{1,0},{0,1},{1,1},{-1,1}}){
+                int x=p%15+dx*4,y=p/15+dy*4;
+                if(x<0||x>=15||y>=15)continue;
+                Window v;for(int i=0;i<5;++i)v.t[i]=p+(dx+15*dy)*i;
+                for(int q:v.t)touch[q].push_back(int(lines.size()));
+                lines.push_back(v);
+            }
+        }
+    }
+};
+const Tables T;
+// One byte per five-window. Negative means blocked by at least one White,
+// otherwise the value is the Black stone count. A move touches <=20 windows.
+struct Windows {
+    int8_t count[2*15*11+2*11*11]={};
+    void move(int p,int who){
+        for(int id:T.touch[p])count[id]+=(who==BLACK?1:-8);
+    }
+    explicit Windows(const Board& a){
+        for(int p=0;p<N;++p)if(a.stones[p])move(p,a.stones[p]);
+    }
+};
+bool allowed(const Board& b,int p){
+    if(b.stones[p])return false;
+    for(int q:T.near[p])if(b.stones[q])return true;
+    return !b.count && p==112;
+}
+List wins(const Board& b,int who){
+    uint8_t mask[N];winning_points(b.stones,who,mask);
+    List r;for(int i=0;i<N;++i)if(mask[i])r.push_back(i);
+    return r;
+}
+// Called only when this side had no immediate win before its last move.
+// A new winning line must contain the last stone. In each direction only
+// the first empty past its run, on either side, can complete that line.
+List newEnds(const Board& a,int who){
+    List out;
+    int m=a.last;
+    if(m<0 || a.stones[m]!=who)return out; // White pass
+    for(auto [dx,dy]:{pair<int,int>{1,0},{0,1},{1,1},{-1,1}}){
+        int n=1,x[2],y[2];
+        for(int i=0;i<2;++i){
+            int sx=i?dx:-dx,sy=i?dy:-dy;
+            x[i]=m%15+sx;y[i]=m/15+sy;
+            while(unsigned(x[i])<15 && unsigned(y[i])<15 && a.stones[15*y[i]+x[i]]==who){
+                ++n;x[i]+=sx;y[i]+=sy;
+            }
+        }
+        for(int i=0;i<2;++i){
+            if(unsigned(x[i])>=15 || unsigned(y[i])>=15)continue;
+            int p=15*y[i]+x[i];
+            if(a.stones[p])continue;
+            int sx=i?dx:-dx,sy=i?dy:-dy;
+            int u=x[i]+sx,v=y[i]+sy,len=n+1;
+            while(unsigned(u)<15 && unsigned(v)<15 && a.stones[15*v+u]==who){
+                ++len;u+=sx;v+=sy;
+            }
+            if(len==5 || (who==WHITE && len>5))out.push_back(p);
+        }
+    }
+    sort(out.begin(),out.end());
+    return out;
+}
+bool playW(Board& b,int w){
+    if(w==PASS){b.next=BLACK;return true;}
+    return board_play(&b,w) && !b.reason;
+}
+struct Node;
+using Tree=shared_ptr<Node>;
+struct Node {
+    int b,d,f;
+    List ends;
+    vector<pair<int,Tree>> ch;
+    Node(int b,int d,int f,List ends={}):b(b),d(d),f(f),ends(std::move(ends)){}
+};
+// Safe sharing of a pass continuation across many real White placements.
+// An extra White stone can occupy a prescribed point or help form a White
+// counterwin. It can also change recursive three legality. Recheck all
+// prescribed moves under the rules even in the geometrically safe class.
+struct Replay {
+    uint8_t bad[N]={};
+    bool ok=false;
+    void test(Board a, const Tree& guide){
+        for(const Node* t=guide.get(); ; t=t->ch.front().second.get()){
+            if(t->f==-3)return;
+            bad[t->b]=1;
+            if(t->f==-2)break;
+            for(int p:t->ends)bad[p]=1;
+            a.stones[t->b]=BLACK;
+            // For an added White stone at w to create a new immediate win,
+            // a 5-window now containing three Whites must have w among its
+            // two empties. Existing threats were checked by the pass line.
+            for(const auto& l:T.lines){
+                int nw=0;
+                for(int p:l.t){
+                    if(a.stones[p]==BLACK){nw=-1;break;}
+                    nw+=a.stones[p]==WHITE;
+                }
+                if(nw==3)for(int p:l.t)if(!a.stones[p])bad[p]=1;
+            }
+            if(t->f==-1)break;
+            a.stones[t->f]=WHITE;
+        }
+        ok=true;
+    }
+    bool accepts(Board a,int w,const Tree& guide) const{
+        if(!ok||bad[w])return false;
+        for(const Node* t=guide.get(); ; t=t->ch.front().second.get()){
+            if(!board_play(&a,t->b))return false;
+            if(t->f==-2)return a.reason==FIVE;
+            if(a.reason)return false;
+            if(t->f==-1)return true;
+            if(!playW(a,t->f))return false;
+        }
+    }
+};
+struct OutOfWork{};
+struct Context {
+    uint64_t ticks=0,calls=0,hits=0,forced=0,full=0,reused=0,replayed=0,cap;
+    bool complete=false;
+    unordered_map<string,Tree> tt;
+    explicit Context(uint64_t limit):cap(limit){}
+    void tick(){if(++ticks>cap && cap)throw OutOfWork{};}
+    static string key(const Board& b,int d,int q,bool all){
+        string s((const char*)b.stones,N);s.push_back(char(d));s.push_back(char(q));s.push_back(char(all));return s;
+    }
+    // Generate all immediate attacks first, then threes, then optional quiet preparations.
+    List options(const Board& a,const Windows& windows,int h,int quiet,bool all,int must,int prefer){
+        if(must>=0)return allowed(a,must)?List{must}:List{};
+        int sc[N]={};uint8_t four[N]={};bool possible=false;
+        for(size_t id=0;id<T.lines.size();++id){
+            int black=windows.count[id];
+            if(black+(h+1)/2<5)continue;
+            const auto& l=T.lines[id];
+            possible=true;
+            if(black<2)continue;
+            for(int p:l.t)if(!a.stones[p]){
+                if(black==3){sc[p]+=1000;four[p]=1;}
+                if(black==2)sc[p]+=20;
+            }
+        }
+        if(!possible)return {};
+        // A preparation can combine a lone Black stone with a future forcing move
+        // along another line. The follow-up still needs a complete proof.
+        if(quiet==1 && !all && h>=7){
+            for(size_t id=0;id<T.lines.size();++id){
+                if(windows.count[id]!=1)continue;
+                const auto& l=T.lines[id];
+                bool useful=false;
+                for(int p:l.t)useful|=four[p]!=0;
+                if(useful)
+                    for(int p:l.t)if(!a.stones[p] && sc[p]<10)++sc[p];
+            }
+        }
+        List out;
+        for(int i=0;i<N;++i){
+            if(a.stones[i])continue;
+            if(!four[i] && (!quiet || h<5 || (!all && !sc[i] && i!=prefer)))continue;
+            if(!allowed(a,i))continue;
+            if(i==prefer)sc[i]+=100000;
+            out.push_back(i);
+        }
+        sort(out.begin(),out.end(),[&](int x,int y){return sc[x]!=sc[y]?sc[x]>sc[y]:x<y;});
+        return out;
+    }
+    // The reply to a four is forced only after ruling out every White win.
+    Tree solve(const Board& a,const Windows& windows,int h,int quiet,bool all,int prefer=-1,bool root=false){
+        tick();++calls;
+        if(h<1 || a.reason)return {};
+        auto k=key(a,h,quiet,all);
+        if(quiet && !all && h>=5)k.push_back(char(prefer+1));
+        auto i=tt.find(k);if(i!=tt.end()){++hits;return i->second;}
+        auto store=[&](Tree z){if(tt.size()<50000)tt.emplace(std::move(k),z);return z;};
+        // In every recursive call White blocked the only winning point
+        // or Black had none. White cannot create a new Black completion.
+        if(root){
+            auto immediate=wins(a,BLACK);
+            if(!immediate.empty())return store(make_shared<Node>(immediate[0],1,-2));
+        }
+        if(h<3)return store(nullptr);
+        auto counter=root?wins(a,WHITE):newEnds(a,WHITE);
+        if(counter.size()>=2)return store(nullptr);
+        int must=counter.empty()?-1:counter.front();
+        auto opts=options(a,windows,h,quiet,all,must,prefer);
+        for(int b:opts){
+            tick();Board v=a;
+            if(!board_play(&v,b) || v.reason)continue;
+            auto ends=newEnds(v,BLACK);
+            // A new Black stone can remove a White winning point but cannot create one.
+            if(v.count>=224)continue;
+            if(ends.size()>1)return store(make_shared<Node>(b,3,-1,ends));
+            if(!ends.empty()){
+                int m=ends[0];Board child=v;
+                if(!playW(child,m))continue;
+                ++forced;
+                Windows next=windows;next.move(b,BLACK);next.move(m,WHITE);
+                auto sub=solve(child,next,h-2,quiet,all);
+                if(!sub)continue;
+                Tree z=make_shared<Node>(b,sub->d+2,m,ends);z->ch.emplace_back(m,sub);return store(z);
+            }
+            if(!quiet || h<5)continue;
+            ++full;
+            // The pass line supplies move-ordering information only. No reply is discarded.
+            Board after=v;playW(after,PASS);
+            Windows post=windows;post.move(b,BLACK);
+            Tree guide=solve(after,post,h-2,quiet-1,all);
+            if(!guide)continue;
+            int score[N]={};
+            for(auto &l:T.lines){
+                int w=0,kb=0;
+                for(int p:l.t){w+=v.stones[p]==WHITE;kb+=v.stones[p]==BLACK;}
+                if(w && kb)continue;
+                for(int p:l.t)if(!v.stones[p]){
+                    if(w>=3)score[p]+=1000;
+                    if(kb>=3)score[p]+=300;
+                    if(w==2 || kb==2)score[p]+=3;
+                }
+            }
+            score[guide->b]+=10000;
+            List replies;
+            for(int w=0;w<N;++w)if(!v.stones[w])replies.push_back(w);
+            sort(replies.begin(),replies.end(),[&](int x,int y){return score[x]!=score[y]?score[x]>score[y]:x<y;});
+            Tree z=make_shared<Node>(b,2+guide->d,-3);
+            z->ch.reserve(replies.size()+1);z->ch.emplace_back(PASS,guide);
+            Replay replay;
+            bool good=true;
+            for(int w:replies){
+                Board child=v;if(!playW(child,w)){good=false;break;}
+                Tree sub;
+                if(z->ch.size()==4)replay.test(after,guide);
+                if(replay.accepts(child,w,guide)){tick();++replayed;sub=guide;}
+                else {
+                    Windows next=post;next.move(w,WHITE);
+                    sub=solve(child,next,h-2,quiet-1,all,guide->b);
+                }
+                if(!sub){good=false;break;}
+                if(sub->b==guide->b)++reused;
+                z->ch.emplace_back(w,sub);z->d=max(z->d,2+sub->d);
+            }
+            if(good)return store(z);
+        }
+        return store(nullptr);
+    }
+    Tree query(const Board& b,int h,int mode,int hint){
+        if(h%2==0)--h;
+        Windows windows(b);
+        if(h<1)return {};
+        // Search short lines first. Optional exact pass includes all quiet Black moves.
+        for(int d=1;d<=h;d+=2){
+            Tree t=solve(b,windows,d,0,false,hint,true);
+            if(t)return t;
+            if(d>=5 && mode!=0){
+                t=solve(b,windows,d,1,false,hint,true);
+                if(t)return t;
+            }
+        }
+        if(mode>=2){
+            for(int d=7;d<=h;d+=2){Tree z=solve(b,windows,d,(d-1)/2,false,hint,true);if(z)return z;}
+        }
+        if(mode>=3){
+            auto z=solve(b,windows,h,(h-1)/2,true,hint,true);complete=true;return z;
+        }
+        return {};
+    }
+};
+void emit(ostringstream& out,const Tree& z){
+    out<<"{\"b\":"<<z->b<<",\"d\":"<<z->d<<",\"f\":"<<z->f<<",\"wins\":[";
+    bool first=true;
+    for(int x:z->ends){if(!first)out<<",";out<<x;first=false;}
+    out<<"],\"w\":{";first=true;
+    for(auto &[w,t]:z->ch){if(!first)out<<",";first=false;out<<"\""<<w<<"\":";emit(out,t);}
+    out<<"}}";
+}
+thread_local string output;
+}
+extern "C" const char* mate10(const uint8_t* moves,int size,int bound,uint64_t budget,int mode,int hint,int detail){
+    if(size<2 || size>34 || (size&1) || bound<1 || bound>10 || mode<0 || mode>3 || hint< -1 || hint>=225)return nullptr;
+    Board b;board_init(&b);
+    for(int i=0;i<size;i++){
+        if(moves[i]>=N || !board_play(&b,moves[i]) || b.reason)return nullptr;
+    }
+    auto start=chrono::steady_clock::now();Context s(budget);Tree z;bool cutoff=false;
+    try{z=s.query(b,min(bound,35-size),mode,hint);}catch(const OutOfWork&){cutoff=true;}
+    auto usec=chrono::duration_cast<chrono::microseconds>(chrono::steady_clock::now()-start).count();
+    ostringstream out;
+    out<<"{\"status\":\""<<(z?"WIN":s.complete?"NO_WIN":"UNKNOWN")<<"\",\"stats\":{\"ticks\":"<<s.ticks
+       <<",\"calls\":"<<s.calls<<",\"cache\":"<<s.hits<<",\"forced\":"<<s.forced<<",\"pass\":"<<s.full
+       <<",\"hints\":"<<s.reused<<",\"replay\":"<<s.replayed<<",\"cutoff\":"<<int(cutoff)<<",\"us\":"<<usec<<"}";
+    if(z){out<<",\"b\":"<<z->b<<",\"d\":"<<z->d;if(detail){out<<",\"proof\":";emit(out,z);}}
+    out<<"}";output=out.str();return output.c_str();
+}

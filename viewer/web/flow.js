@@ -1,16 +1,70 @@
-// Flow at a black position with n stones. Each outgoing edge counts the
-// remaining plies, INCLUDING that edge's white move, so even a two-ply
-// immediate finish retains positive width. No per-edge lower bound.
+// A unit of width is a single ordered, physical game ending in Black's
+// legal five. Real white replies that happen to share a DAG record still
+// contribute separately. Integers remain below 2^53 all the way to H8.
+function terminalCount(profile){
+ if(profile.total===undefined){
+   let value=0;
+   for(const count of profile[0])value+=count;
+   check(value>0&&Number.isSafeInteger(value),'终局棋序计数超出范围');
+   profile.total=value;
+ }
+ return profile.total;
+}
 function shares(s){
-  const d=game.distribution(s);
-  if(!d.weights){
-    const weights=new Float64Array(225);
-    let sum=0;
-    for(const w of d.xs)sum+=d.ds[w]-s.q.length;
-    for(const w of d.xs)weights[w]=(d.ds[w]-s.q.length)/sum;
-    d.weights=weights;d.sum=sum;
-  }
-  return d.weights;
+ const d=game.distribution(s);
+ if(d.weights)return d.weights;
+ const weights=new Float64Array(225),counts=new Float64Array(225);
+ const total=terminalCount(boardShape(s));
+ let lo=Infinity,hi=0,sum=0;
+ for(const w of d.xs){
+   const count=terminalCount(replyShape(s,w));
+   counts[w]=count;sum+=count;weights[w]=count/total;
+   if(count<lo)lo=count;
+   if(count>hi)hi=count;
+ }
+ check((s.term&&total===1&&!sum)||sum===total,'子线束的根数与父束不一致');
+ Object.assign(d,{weights,counts,lo,hi,sum:total});
+ return weights;
+}
+// A consistent absolute scale across every game, projection and zoom.
+// Endings are black moves 9,11,...,35. A collapsed white reply uses
+// the same colour as its longest continuation, as does its board label.
+const finishHues=[154,162,175,189,207,238,262,282,306,330,354,378,391,402];
+function endHue(ply){return finishHues[Math.max(0,Math.min(13,(ply-9)>>1))]}
+// Only decorative guides (outside the proportional side view) use
+// this relative emphasis. No exponent is applied to the widths.
+function strandRank(count,d){
+ if(d.hi<=d.lo)return 0;
+ return limit(Math.log(count/d.lo)/Math.log(d.hi/d.lo),0,1);
+}
+// Left to right in the side view, pull successive Chebyshev rings away
+// from H8. A 180-degree rotation moves a half-ring onto the opposite
+// side. The plan view always uses the exact intersections.
+function ringOrder(w){
+ const x=w%15-7,y=Math.floor(w/15)-7,r=Math.max(Math.abs(x),Math.abs(y));
+ if(!r)return 0;
+ const side=x>0||x===0&&y>0?1:-1;
+ const u=x*side,v=y*side;
+ const along=v===r?u:u===r?2*r-v:4*r-u;
+ // 2r(r-1) places in all inner semi-rings. The four straight
+ // neighbours occupy the innermost slots, followed by four diagonals.
+ const slot=r===1?[0,2,1,3][along]:along;
+ return side*(2*r*(r-1)+slot+.5);
+}
+function strandList(s){
+ const d=game.distribution(s);shares(s);
+ if(d.sequence)return d.sequence;
+ const sequence=d.xs.slice().sort((a,b)=>ringOrder(a)-ringOrder(b));
+ let cumulative=0;
+ d.centres=new Float64Array(225);d.slots=new Float64Array(225);
+ for(let j=0;j<sequence.length;j++){
+   const w=sequence[j];
+   d.centres[w]=(cumulative+d.counts[w]*.5)/d.sum-.5;
+   d.slots[w]=(j+.5)/sequence.length-.5;
+   cumulative+=d.counts[w];
+ }
+ check(cumulative===d.sum,'排序时丢失了路径');
+ return d.sequence=sequence;
 }
 // Width is conserved through every botanical fork. An orbit spray is an
 // edge bundle, not a game node. A new focus normalizes its incoming width.
@@ -93,4 +147,21 @@ function widthLens(s,z,cx,cy,tree){
  const t=limit((z-17)/15,0,1);
  // A single magnification for all contemporaneous edges, including the parent.
  return mix(1,1/ref,t*t*(3-2*t));
+}
+
+// A travelling highlight is a short section of the very same polyline.
+function strokeRun(c,path,u,v,width,tone){
+ if(path.length<2||v<=u)return;
+ const n=path.length-1,start=(Math.max(u,0)*n|0)+1,end=Math.min(v,1)*n;
+ c.beginPath();c.moveTo(...pointAlong(path,u));
+ for(let j=start;j<end;j++)c.lineTo(...path[j]);
+ c.lineTo(...pointAlong(path,v));c.lineWidth=width;c.strokeStyle=tone;c.stroke();
+}
+function sight(c,p,r,color){
+ const [x,y]=p,half=r*.48;
+ c.save();c.lineCap='square';c.beginPath();
+ for(const a of [-1,1])for(const b of [-1,1]){
+   c.moveTo(x+a*r,y+b*half);c.lineTo(x+a*r,y+b*r);c.lineTo(x+a*half,y+b*r);
+ }
+ c.lineWidth=1.6;c.strokeStyle=color;c.stroke();c.restore();
 }

@@ -1,0 +1,137 @@
+"""Single bounded continuation on the last orderly v44 checkpoint. No automatic loop."""
+from shape45 import *
+import relay44,control,shape45
+END=A/'end-7';R8=A/'r8'
+from replay43 import validate
+def before():
+    preflight();next43.test()
+    require(running() and next43.can_resume(read(C.STATE),read(MAIN/'manifest.json'),7),'not at round 7')
+    result=read(D/'r7'/'completed.json')
+    require(result==read(Y/'round-7.json') and not result['after']['error'],'bad round 7')
+    require(read(A/'index.json')['runtime']==runtime() and read(A/'index.json')['passed'],'index')
+    require(read(A/'matched.json')['passed'] and read(A/'shape.json')['source']==sha(Path(shape45.__file__).read_bytes()).hex(),'geometry')
+    for name in ('bench45','bench45-reverse'):
+        r=read(A/(name+'.json'))
+        require(not r['onlyOLD'] and not r['onlyNEW'] and r['results']['v45']['solved']==21,'case difference')
+    require(read(D/'relay-test.json')['signature']==relay44.sig(),'relay change')
+def fingerprint():
+    source=[Path(xt.__file__) for xt in [shape45,relay44,core]]+[Path(__file__)]
+    source+=[A/'ladder.json']
+    source+=[D/'r7'/('gaps-'+tag+'.json') for tag in ROOTS]+[END/'checkpoint'/'hashes.json']
+    return sha(js(runtime()).encode()+b''.join(sha(p.read_bytes()) for p in source)).hex()
+def inputs(h):
+    archive=read(D/'r7'/('gaps-'+h+'.json'))
+    rows=[row for row in archive['rows'] if len(row['path'].split())<31]
+    history=read(END/'checkpoint'/'width-v21'/(h+'-progress.json'))
+    frozen=history['ranks'];deck={}
+    for row in sorted(rows,key=lambda x:(len(x['path'].split()),x['path'])):
+        a=moves(row['path']);q=a+moves(row['missing'])
+        if q[:2].hex()!=h or not V.valid(q) or len(q)%2:continue
+        order=frozen.get(board(a).hex(),[])[:4]
+        if len(order)!=4 or list(map(co,order))!=row['order']:continue
+        if not all(q[i] in frozen.get(board(q[:i]).hex(),[])[:4] for i in range(3,len(q),2)):continue
+        if any(board(y)==board(q) for y in deck):continue
+        deck[q]=(-6000+len(q),dict(prefix=seq(a),order=row['order'],missing=[row['missing']]))
+        if len(deck)>=20:break
+    if h=='7060':
+        a=moves('H8 G9 G7 I9 F7');order=frozen[board(a).hex()][:4]
+        require(list(map(co,order))==['F9','I8','E7','H7'],'white six')
+        for i,w in enumerate(order[1:]):
+            deck[a+bytes([w])]=(-9100+i,dict(prefix=seq(a),order=list(map(co,order)),missing=[co(w)]))
+    return deck
+def engine():
+    activate()
+    live43.Graph=IndexedGraph
+    parent=relay44.configure()
+    class Opt(parent):
+        def __init__(self,*args,**kw):
+            super().__init__(*args,**kw)
+            require(isinstance(self.graph,IndexedGraph),'missing index')
+            self.priority44=inputs(self.tag)
+        def warm7(self):
+            if self.tag=='7060':
+                item=read(A/'ladder.json')['proofs'][-1];q=moves(item['path'])
+                require(seq(q)=='H8 G9 G7 I9 F7 F9','wrong target')
+                g=self.shallow[board(q).hex()]
+                n=verify(self.cache44,q,g,4,self.frozen,self.h,35)
+                require(n==7490 and validate(g,required(V,g),self.graph.id,35).hex()==item['digest'],'F9 replay')
+                self.memo[board(q)]=V.from_json(g)
+                self.hydrated7[seq(q)]=n
+            super().warm7()
+            V.report(dict(event='v45-ready',root=seq(self.p),indexed=True,shape=True,retained=len(self.priority44)))
+        def store44(self):
+            if self.test44:return
+            items=[]
+            for a,order in self.gaps44.values():
+                if board(a[:-1]) in self.memo or self.frozen.get(board(a).hex(),[])[:4]!=order:continue
+                miss=[w for w in order if board(a+bytes([w])) not in self.memo]
+                if len(miss)==1:items.append(dict(path=seq(a),missing=co(miss[0]),order=list(map(co,order))))
+            atomic(R8/('gaps-'+self.tag+'.json'),dict(stats=dict(self.gstats),rows=items,jobs=self.events7))
+    return Opt
+def save7():
+    with (V.L.W/'supervisor.lock').open('a+') as supervisor,(V.L.W/'run.lock').open('a+') as driver:
+        for lock in (supervisor,driver):fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        before();END.mkdir(exist_ok=True)
+        dest=END/'checkpoint'
+        if not dest.exists():snapshot(dest)
+        for k,dig in read(dest/'hashes.json').items():
+            require(sha((dest/k).read_bytes()).hex()==dig,'hashes')
+        import progress44
+        z=progress44.status()
+        require(not z['errors'] and z['active']==0 and z['round']==7,'driver')
+        atomic(END/'audit.json',z)
+        source=IndexedGraph()
+        try:
+            if not (END/'graph.sqlite3').exists():
+                db=sqlite3.connect(END/'backup.tmp')
+                try:
+                    source.db.backup(db);db.execute('PRAGMA journal_mode=DELETE')
+                    require(db.execute('pragma integrity_check').fetchone()==('ok',),'snapshot')
+                finally:db.close()
+                (END/'backup.tmp').replace(END/'graph.sqlite3')
+        finally:source.close()
+        print('CHECKPOINT',len(read(dest/'hashes.json')),flush=True)
+def trial(h):
+    with tempfile.TemporaryDirectory(dir=tdroot) as td:
+        folder=Path(td);old=control.install_copy(folder,h)
+        s=worker(bytes.fromhex(h),4,130,350)
+        s.trace=folder/'trace.json';s.test44=True;s.flush_enabled=False;s.dfpn_secs=7;s.max44=5;s.jobs44=1
+        s.graph.close();s.graph=IndexedGraph(4,35,dbcopy)
+        try:
+            s.before()
+            require(s.cache44.raw is s.r,'leaked cache')
+            s.dead=time.monotonic()+4
+            ans=s.phase_search(s.p,17)
+            if ans:verify(s.r,s.p,V.plan_json(s.p,ans),4,s.frozen,s.h,35)
+            s.save(force=True)
+            after=read(s.snap)
+            require(all(after['ranks'].get(k,[])[:len(v)]==v for k,v in old['ranks'].items()),'changed rank')
+            require(s.snap.parent==V.RUN and s.cache.parent==N.STATE and s.trace.parent==folder,'private paths')
+            if h=='7052':
+                k=board(moves('H8 H10 G7 I9 H6 J8')).hex()
+                require(len(after['shallow'][k]['nodes'])==7394,'missing J8')
+            return h,dict(visited=s.visits,retained=True,priority=len(s.priority44),dropped=len(s.skip7),events=s.events7,hydrated=s.hydrated7)
+        finally:s.exports.clear();s.done()
+def smoke():
+    global worker,tdroot,dbcopy
+    save7()
+    import shutil
+    worker=engine();control.CHECKPOINT=END/'checkpoint'
+    with tempfile.TemporaryDirectory(dir=A) as td:
+        tdroot=Path(td);dbcopy=tdroot/'trial.db'
+        shutil.copyfile(END/'graph.sqlite3',dbcopy)
+        with mp.get_context('fork').Pool(4,maxtasksperchild=1) as pool:rows=dict(pool.map(trial,ROOTS,chunksize=1))
+    obj=dict(parts=rows,signature=fingerprint(),ok=len(rows)==4 and all(t['retained'] for t in rows.values()))
+    atomic(A/'smoke.json',obj);print('SMOKE',obj['ok'])
+if __name__=='__main__':
+    if '--smoke' in sys.argv:smoke()
+    elif '--run' in sys.argv:
+        before();sm=read(A/'smoke.json');require(sm['ok'] and sm['signature']==fingerprint(),'test stale')
+        for h in ROOTS:
+            k=h+'-progress.json'
+            require((END/'checkpoint'/'width-v21'/k).read_bytes()==(MAIN/k).read_bytes(),'moved')
+        R8.mkdir(exist_ok=False)
+        next43.configure=engine;next43.run(7)
+        atomic(R8/'completed.json',read(Y/'round-8.json'))
+    else:before();print('ready')
+

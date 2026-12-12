@@ -1,0 +1,20 @@
+{
+  "baseline": {
+    "before_probe": 12811,
+    "ticks": 22652546,
+    "unresolved_after_probe": 10637
+  },
+  "strict": {
+    "before_probe": 12390,
+    "ticks": 21922395,
+    "unresolved_after_probe": 10416
+  },
+  "cost": {
+    "before_probe": 12179,
+    "ticks": 21499934,
+    "unresolved_after_probe": 10205
+  },
+  "boards": 122,
+  "moves": 539,
+  "replayed": 39679
+}

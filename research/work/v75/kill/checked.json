@@ -1,0 +1,182 @@
+[
+  {
+    "d": 1,
+    "p": "7040802462324e2f7e8c6e5e817f3116089072715242544656645553655745633525",
+    "b": 117,
+    "packed": 244,
+    "replay": {
+      "b": 117,
+      "d": 1,
+      "rows": 1,
+      "nodes": 1,
+      "white": 0,
+      "passes": 0,
+      "implicit": 0,
+      "forced": 0,
+      "full": 0
+    },
+    "ticks": 1
+  },
+  {
+    "d": 3,
+    "p": "7040802462324e2f7e8c6e5e817f311608907271524254465664555365574563",
+    "b": 53,
+    "packed": 238,
+    "replay": {
+      "b": 53,
+      "d": 3,
+      "rows": 1,
+      "nodes": 1,
+      "white": 193,
+      "passes": 1,
+      "implicit": 193,
+      "forced": 0,
+      "full": 0
+    },
+    "ticks": 3
+  },
+  {
+    "d": 5,
+    "p": "704080327e4e5c1624627f8151728ca6",
+    "b": 124,
+    "packed": 222,
+    "replay": {
+      "b": 124,
+      "d": 5,
+      "rows": 2,
+      "nodes": 2,
+      "white": 416,
+      "passes": 2,
+      "implicit": 415,
+      "forced": 1,
+      "full": 0
+    },
+    "ticks": 6
+  },
+  {
+    "d": 7,
+    "p": "7061627151507e8c7282425f447d6e8b544652325355366045631827",
+    "b": 38,
+    "packed": 254,
+    "replay": {
+      "b": 38,
+      "d": 7,
+      "rows": 3,
+      "nodes": 3,
+      "white": 585,
+      "passes": 3,
+      "implicit": 583,
+      "forced": 2,
+      "full": 0
+    },
+    "ticks": 14
+  },
+  {
+    "d": 9,
+    "p": "70bc8c6cac98aa7a9cdc9e2b9a688f487b607f6e718a",
+    "b": 124,
+    "packed": 327,
+    "replay": {
+      "b": 124,
+      "d": 9,
+      "rows": 8,
+      "nodes": 209,
+      "white": 41998,
+      "passes": 209,
+      "implicit": 41790,
+      "forced": 5,
+      "full": 1
+    },
+    "ticks": 303
+  },
+  {
+    "d": 11,
+    "p": "7061627151507e8c7282425f447d6e8b5446523253553660",
+    "b": 69,
+    "packed": 272,
+    "replay": {
+      "b": 69,
+      "d": 11,
+      "rows": 5,
+      "nodes": 5,
+      "white": 985,
+      "passes": 5,
+      "implicit": 981,
+      "forced": 4,
+      "full": 0
+    },
+    "ticks": 138
+  },
+  {
+    "d": 13,
+    "p": "706162546f7151605f6d4f3f7e508c9a8d7f8b8e",
+    "b": 155,
+    "packed": 368,
+    "replay": {
+      "b": 155,
+      "d": 13,
+      "rows": 10,
+      "nodes": 423,
+      "white": 85391,
+      "passes": 423,
+      "implicit": 84969,
+      "forced": 217,
+      "full": 1
+    },
+    "ticks": 812
+  },
+  {
+    "d": 15,
+    "p": "706162546f7151605f4f8c6d7e9a8e7c8d40",
+    "b": 94,
+    "packed": 415,
+    "replay": {
+      "b": 94,
+      "d": 15,
+      "rows": 13,
+      "nodes": 421,
+      "white": 85859,
+      "passes": 421,
+      "implicit": 85439,
+      "forced": 8,
+      "full": 2
+    },
+    "ticks": 639
+  },
+  {
+    "d": 17,
+    "p": "7061627151507e8c7282425f447d6e8b5446",
+    "b": 82,
+    "packed": 299,
+    "replay": {
+      "b": 82,
+      "d": 17,
+      "rows": 8,
+      "nodes": 8,
+      "white": 1600,
+      "passes": 8,
+      "implicit": 1593,
+      "forced": 7,
+      "full": 0
+    },
+    "ticks": 1091
+  },
+  {
+    "d": 19,
+    "p": "7061627151507e8c7282425f447d6e8b",
+    "b": 84,
+    "packed": 308,
+    "replay": {
+      "b": 84,
+      "d": 19,
+      "rows": 9,
+      "nodes": 9,
+      "white": 1809,
+      "passes": 9,
+      "implicit": 1801,
+      "forced": 8,
+      "full": 0
+    },
+    "ticks": 1254
+  }
+]

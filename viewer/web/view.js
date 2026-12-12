@@ -1,5 +1,5 @@
 // Nested coordinates. The next board's full 1,200-unit extent fits inside
-// one gem's neighbourhood. Local coordinates are rebased as the lens moves.
+// one branch tip's neighbourhood. Local coordinates are rebased as the lens moves.
 // No floating-point coordinate products across all 17 pairs are necessary.
 const NEST=levelRatio,MID=[600,452];
 const pctText=z=>z>=10?Number(z.toFixed(1))+'×':Math.round(z*100)+'%';
@@ -35,7 +35,7 @@ function tab(c,x,y,text,tone,back='#081627e8'){
 function setSceneTree(){
  tree=model(game,game.root,meta.positions);
  for(const n of tree.nodes){
-   n.glow=tex('g',n.h);n.gem=tex('j',n.h);n.flare=tex('f',n.h);n.leaf='l'+n.id;
+   n.flare=tex('f',n.h);n.leaf='l'+n.id;
  }
 }
 class Fractal extends Camera{
@@ -66,9 +66,41 @@ class Fractal extends Camera{
  afterResize(){this.unit=Math.min(this.w/1230,this.h/969)}
  floor(){return !this.frontier.parent&&this.z<=this.low+.001}
  zoomText(){
-   const s=this.frontier;
-   const z=this.z*NEST**s.ws.length;
-   return z<1000?pctText(z):z<1e5?Math.round(z)+'×':z.toExponential(1).replace('e+','e')+'×';
+   const level=this.frontier.ws.length;
+   return (level?'层'+(level+1)+' · ':'')+pctText(this.z);
+ }
+ bloom(){
+   // Center the longest continuable branch. This is a camera move only.
+   // When already inside a crown use that board as the next local root.
+   const s=this.deepest?.parent&&this.z>=16?this.deepest:this.frontier;
+   const d=game.distribution(s);
+   const valid=w=>w!=null&&d.ds[w]>s.q.length+2;
+   let w;
+   if(state.q.length>s.q.length&&includesPath(s,state))w=state.q[s.q.length];
+   if(!valid(w)&&this.z>=5&&s===this.frontier){
+     let closest=Infinity;
+     for(const n of tree.nodes)if(valid(n.w)){
+       const dist=(n.p[0]-this.cx)**2+(n.p[1]-this.cy)**2;
+       if(dist<closest){w=n.w;closest=dist}
+     }
+   }
+   if(!valid(w))w=d.ordered.find(valid);
+   if(!valid(w)){notify('本层每个白应之后黑棋都能立即成五');return}
+   if(s!==this.frontier)this.show(s);
+   const [tx,ty]=tree.byW.get(w).p;
+   const end=this.z>=6&&Math.hypot(tx-this.cx,ty-this.cy)<32?NEST:8.6;
+   this.drop();
+   if(!motion){this.z=end;this.cx=tx;this.cy=ty;this.normalize()}
+   else this.tween={x:this.cx,y:this.cy,a:this.z,tx,ty,end,ts:performance.now(),ms:680};
+   invalidate(this);
+ }
+ interpolate(t){
+   const p=this.tween,f=clamp((t-p.ts)/p.ms,0,1),u=f*f*(3-2*f);
+   this.z=p.a*(p.end/p.a)**u;
+   // Interpolate screen-space displacement, keeping the target on screen.
+   this.cx=p.tx+(p.x-p.tx)*(1-u)*p.a/this.z;this.cy=p.ty+(p.y-p.ty)*(1-u)*p.a/this.z;
+   if(f===1){this.tween=null;this.normalize()}
+   this.dirty=true;
  }
  show(s){
    this.drop();
@@ -151,6 +183,9 @@ class Fractal extends Camera{
    this.readout.hidden=!show;
    if(show&&this.caption!==base)this.readout.innerHTML=icon('undo')+'上一级 · '+(base.q.length-2)+' 手';
    this.caption=base;
+   const btn=$(this.isCover?'bloom':'liveBloom');
+   const caption=this.z>=6&&this.z<18?'看近景':'展开分支';
+   if(btn.lastChild.textContent!==caption)btn.lastChild.textContent=caption;
  }
  render(s,z,x,y,first,strokeScale){
    const {w,h,batch,px,ctx:c}=this,a=this.unit*z;
@@ -179,8 +214,7 @@ class Fractal extends Camera{
    if(rx>-50&&rx<w+50&&ry>-100&&ry<h+50){
      this.hits.push({s,x:rx,y:ry,rad:clamp(a*34,7,48),priority:-.12});
      if(current||focus&&eq(focus.s,s)){
-       c.strokeStyle=current?'#ffe5a1':'#b1fff8';c.lineWidth=1.4;
-       c.beginPath();c.arc(rx,ry,Math.min(96,34*a+1.5*Math.sin(this.t*2)),0,TAU);c.stroke();
+       stroke(c,[[rx-22*a,ry+11*a],[rx+22*a,ry+11*a]],1.6,current?'#ffe5a1':'#b1fff8');
      }
      if(z>=.69&&z<4.5&&ry+29*a+21<h)
        tab(c,rx,ry+34*a+16,'黑 '+s.q.length+'  ·  '+cell(s.q.at(-1)),current?'#ffe8ae':'#bbf7ff');
@@ -217,7 +251,8 @@ class Fractal extends Camera{
        const alpha=clamp((z-1.5)/2.15,0,1)*clamp((21-z)/5,0,1);
        const swing=motion?.021*Math.sin(this.t*1.45+n.phase):0;
        c.save();c.translate(nx,ny);c.rotate(swing);c.globalAlpha=alpha;
-       c.drawImage(entry.bitmap,-600*k,-481*k,1200*k,978*k);
+       if(entry.rect)c.drawImage(entry.bitmap,...entry.rect,-600*k,-481*k,1200*k,978*k);
+       else c.drawImage(entry.bitmap,-600*k,-481*k,1200*k,978*k);
        if(motion){
          const pt=pointAlong(tree.byW.get(entry.choice).branch,(this.t*.33+.1*n.id)%1);
          flare(c,[(pt[0]-600)*k,(pt[1]-452)*k],clamp(k*22,1,5),n.h);
@@ -236,7 +271,7 @@ class Fractal extends Camera{
      }
      if(full)this.render(childOf(s,n.w).s,z/NEST,nx,ny,false,strokeScale*inheritedWidth(s,n.w));
      if(!entry&&!full){
-       disk(c,[nx,ny],clamp(a*2.6,3,10),hs(n.h,90,73));
+       stroke(c,[[nx,ny],[nx,ny-10]],1.75,hs(endHue(d.ds[n.w]),90,73));
        if(z>=11)this.hits.push({s,n,x:nx,y:ny,rad:29,terminal:false,priority:0});
      }
      if(z>=3&&z<23&&!!(entry||full)){
@@ -247,7 +282,7 @@ class Fractal extends Camera{
        if(z>=5.6&&1200*k>=77||n.w===chosen||n.w===hover){
          tab(c,rx,ly,label,color);
          this.hits.push({s,n,x:rx,y:ly,rad:18,terminal:false,priority:-.04});
-       }else if(z<10)disk(c,[rx,ry],2.2,color);
+       }else if(z<10)stroke(c,[[rx-3,ry],[rx+3,ry]],1.45,color);
      }
    }
  }

@@ -1,0 +1,171 @@
+"""Rebind older examples to this release; recompute reflected moves from the live tree."""
+from cases52 import *
+
+
+def current53():
+    path = D / 'v53'
+    return path / json.loads((path / 'current.json').read_bytes())['release']
+
+
+def current54():
+    path = D / 'v54'
+    return path / json.loads((path / 'current.json').read_bytes())['release']
+
+
+def active_edge(rows, roots, q):
+    """Return the current explicit Black edge, or None after a change of strategy."""
+    row = next((r for r in roots if r['p'] == list(q[:2])), None)
+    if not row:
+        return None
+    i = row['id']
+    for j in range(2, len(q), 2):
+        if i < 0 or rows[i][0] not in (0, 3):
+            return None
+        node = rows[i]
+        if node[1] != q[j] or q[j+1] not in node[2]:
+            return None
+        i = node[3][node[2].index(q[j+1])]
+    return rows[i] if i >= 0 and rows[i][0] in (0, 3) else None
+
+
+def reflection(rows, roots):
+    """The H9–I8 reflection is local. Neither side's Black 5 or White 6 is fixed."""
+    prefix = bytes([112, 97, 98])
+    root = active_edge(rows, roots, prefix[:2])
+    if not root or root[1] != prefix[2]:
+        return []
+    transform = (7, 1, -1)
+    branch = {w:active_edge(rows, roots, prefix+bytes([w])) for w in root[2]}
+    pairs = []
+    for w, here in branch.items():
+        v = forward(w, transform)
+        there = branch.get(v)
+        if not here or not there:
+            continue
+        projected = forward(there[1], transform)
+        pairs.append(dict(w=w, donor=v, b=here[1], proposal=projected,
+                          same=here[1] == projected, target=here[2], source=there[2],
+                          project=[forward(x, transform) for x in there[2]]))
+    return pairs
+
+
+def sweep(rows, roots, add):
+    """The 142-way proof is separate from the eight-way projection."""
+    doc, _, proofs = universal()
+    q = bytes.fromhex(doc['a'])
+    node = active_edge(rows, roots, q[:-1])
+    if not node or node[0] != 0 or node[1] != q[-1] or node[2] != doc['projection']:
+        return None
+    children = {}
+    for proof in proofs:
+        child = bytes(proof['graph']['path'])
+        demand(child[:-1] == q and child[-1] not in children, 'sweep prefix')
+        children[child[-1]] = len(rows)
+        add(proof, supplemental=True)
+    n = len(children)
+    demand(n == len(doc['order']) and set(children) == set(doc['order']), 'sweep coverage')
+    note = (f'黑 {len(q)} {group(q[-1:])} 后，生成区内 {n} 个白应全部通过复验。'
+            f'排序器返回 {group(doc["native"])}，其他展示位从已证应手中补入。')
+    return dict(p=list(q[:-1]), b=q[-1], c=-2, n=note, native=len(doc['native']),
+                order=doc['order'], all=children, t=f'J11 · 全查 {n} 手')
+
+
+def supplementary(rows, roots, add, profile):
+    """Separate OR alternatives. Their incomplete siblings never enter root coverage."""
+    base = D / 'v53'
+    index = base / 'alternates.json'
+    if not index.exists():
+        return []
+    entries, seen = [], set()
+    for alt in json.loads(index.read_bytes()):
+        q, b, ws = bytes(alt['p']), alt['b'], alt['ws']
+        a = q + bytes([b])
+        main = active_edge(rows, roots, q)
+        # v53 alternatives become historical when the active parent is solved,
+        # the earlier strategy is superseded, or this candidate was promoted.
+        if not main or main[0]!=3 or main[1]==b:
+            continue
+        demand(len(q)==4 and a not in seen and len(set(a))==5
+               and max(a)<225, 'unavailable alternate')
+        demand(len(ws)==len(set(ws))==8 and not set(a).intersection(ws) and
+               all(type(w)==int and 0<=w<225 for w in ws), 'alternate white order')
+        seen.add(a)
+        path = base / alt['file']
+        demand(path.resolve().is_relative_to(base.resolve()), 'unsafe attachment')
+        children = {}
+        for proof in json.loads(gzip.decompress(path.read_bytes())):
+            g = proof['graph']
+            p = bytes(g['path'])
+            if p[:-1]!=a:
+                continue
+            w = p[-1]
+            demand(w in ws and w not in children and proof['nodes']==len(g['nodes']) and
+                   validate8(g,ranks(g),profile,35).hex()==proof['digest'], 'alternate proof')
+            children[w] = len(rows)
+            add(proof, supplemental=True)
+        demand(set(children)==set(alt['solved']) and len(children)==len(alt['solved']),
+               'alternate receipts')
+        entries.append(dict(p=list(q), b=b, id=len(rows), solved=len(children)))
+        rows.append([4, b, ws, [children.get(w,-1) for w in ws]])
+    return entries
+
+
+def paired(rows, roots, profile):
+    """Confirm exact color-preserving maps and the completed target receipts."""
+    base = D / 'v53'
+    path = base / 'paired.json'
+    if not path.exists():
+        return []
+    history = json.loads(path.read_bytes())
+    exact = json.loads((base/'exact.json').read_bytes())
+    demand(history['profile']==exact['profile']==profile.hex() and
+           history['base']==exact['base']==digest(current52()/'delta.json'), 'pair lineage')
+    labels = [Path(k).name for k in reversed(history['labels']) if Path(k).name.startswith('pair-issued')]
+    examples = []
+    for h, hints in history['targets'].items():
+        q = bytes.fromhex(h)
+        here = active_edge(rows, roots, q)
+        if not here or here[0]!=0:
+            continue
+        demand(exact['targets'].get(h)==hints, 'unknown target')
+        paths = [base/k/(h+'.json.gz') for k in labels+['replay']]
+        proof = None
+        for f in paths:
+            if not f.exists():
+                continue
+            doc = json.loads(gzip.decompress(f.read_bytes()))
+            if not doc['closed']:
+                continue
+            demand(doc['profile']==profile.hex() and doc['path']==h, 'wrong pair task')
+            proof, = doc['proofs']
+            break
+        if not proof:
+            continue
+        z = proof['graph']
+        demand(z['path']==list(q) and proof['nodes']==len(z['nodes']) and
+               validate8(z,ranks(z),profile,35).hex()==proof['digest'], 'pair proof')
+        target = z['nodes'][0]
+        if target.get('black')!=here[1] or target.get('order')!=here[2]:
+            continue
+        d = next((x for x in hints if x['mapped']==here[1]), None)
+        if not d:
+            continue
+        src, tr = bytes.fromhex(d['src']), d['transform']
+        demand(len(src)==len(q) and all({forward(m,tr) for m in q[i::2]}==set(src[i::2])
+                                      for i in (0,1)) and
+               backward(d['original'],tr)==d['mapped'], 'pair geometry')
+        points = [k for k in range(225) if forward(k,tr)==k]
+        axes = [points] if len(points)>1 and d['kind']=='reflect' else []
+        name = {'reflect':'镜像','rotate':'旋转','translate':'平移'}[d['kind']]
+        tip = ('蓝线标出 '+group(points[:1])+'–'+group(points[-1:])+' 镜像轴。') if axes else ''
+        text = (f'{tip}盘上 {len(q)} 枚棋子按颜色全部对齐。'
+                f'参考盘黑 {group([d["original"]])} 映射到黑 {len(q)+1} {group([here[1]])}。'
+                f'目标盘按自己的白应顺序完成复验，共 {proof["nodes"]:,} 个节点。')
+        title = f'{group(q[1:2])} · 白 {len(q)} {group(q[-1:])} · 精确{name}'
+        donor = active_edge(rows, roots, src)
+        jump = list(src) if donor and donor[0]==0 and donor[1]==d['original'] else None
+        examples.append(dict(p=list(q), b=here[1], old=d['original'], t=title, n=text, c=-2,
+                             ref=[list(src[::2]),list(src[1::2])], target=[list(q[::2]),list(q[1::2])],
+                             orig=axes, lines=axes, shift=tr, kind=d['kind'], nodes=proof['nodes'],
+                             receipt=proof['digest'], exact=True, src=list(src), jump=jump))
+    return examples

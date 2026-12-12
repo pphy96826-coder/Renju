@@ -1,0 +1,242 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>黑 E7 后，白 I4 能把棋拖到第九手 · v73</title>
+<style>
+:root{--ink:#173934;--muted:#576e65;--line:#d2dcd3;--green:#195749;--base:#f6f5ee;--paper:#fffefa}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0 auto;padding:21px;max-width:1130px;font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink);background:var(--base);font-variant-numeric:tabular-nums}
+header,.bar,.tools,.group,.row{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+header,.bar,.row{justify-content:space-between}
+header{padding-bottom:11px;border-bottom:1px solid var(--line);margin-bottom:16px}
+header,footer,small,summary,.muted{font-size:13px;color:var(--muted)}
+h1,h2,p{margin:0}h1,h2{font:600 22px/1.36 "Songti SC",serif}
+h1{font-size:clamp(24px,3.5vw,30px)}h3{font-size:16px;margin:0}p{margin:8px 0}
+button,select{max-width:100%;font:inherit;color:inherit;border:1px solid #cbd8cf;border-radius:8px;padding:7px 11px;background:var(--paper);cursor:pointer}
+button:disabled{cursor:default;opacity:.45}button:hover:not(:disabled),select:hover{border-color:#447966}
+button:focus-visible,select:focus-visible,svg g:focus-visible{outline:3px solid #bc7413;outline-offset:2px}
+button.primary{background:var(--green);border-color:var(--green);color:white}
+#fold{color:#1e5944;background:#e3f0e7;border-color:#a1c0ae;font-weight:600}
+#notice{margin:7px 0 14px;color:var(--muted)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:13px}
+article{min-width:0;background:var(--paper);padding:16px;border:1px solid var(--line);border-radius:15px}
+#board{background:#f1d7a8;border-radius:11px;margin:10px 0 11px}
+svg{width:100%;display:block;touch-action:manipulation}
+svg text{text-anchor:middle;font:11px system-ui;fill:#694b32;pointer-events:none}
+svg .stone{font:bold 10.8px system-ui}
+svg g[role=button]{cursor:pointer}svg g[role=button]:hover rect,svg g[role=button]:focus rect{fill:#397e5d;fill-opacity:.34}
+#now{font-size:14px;color:#1a5a44;font-weight:600}
+#boardTools{justify-content:space-between}
+#boardTools button{font-size:14px}
+#legend{display:block;margin-top:8px}
+#clock,.counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 13px}
+#clock span,.counts span{font-size:13px;color:var(--muted);padding:10px 13px;background:#f1f4ee;border-radius:10px}
+#clock strong,.counts strong{display:block;font-size:22px;color:var(--green)}
+#clock span:first-child{background:#e3f1e6}
+#instruction{padding:12px 14px;background:#faf1df;border-radius:10px;margin:13px 0;color:#69481c}
+#instruction p{margin-bottom:0}
+#instruction.done{background:#e5f2e8;color:var(--green)}
+#actions button{flex:1 1 auto}#actions button.win{background:#e5eff9;color:#295584}
+#selector{flex:1;min-width:0}#choose{display:flex;gap:6px;margin:9px 0}
+hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+#path{margin-top:8px}#path button{font-size:14px;padding:4px 7px}#path button:last-child{background:#e8f1ea;border-color:#65a17b}
+#node{padding:18px 14px;background:#e7f1e9;border:1px solid #abc9b4;border-radius:14px;margin:12px 0}
+#node h2{color:#164f3b}
+#node button{margin-top:6px}
+#method{margin:15px 0}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--green);font-weight:600}
+code{overflow-wrap:anywhere;word-break:break-all;font-size:12px}
+footer{margin:14px 0}
+@media(max-width:760px){main{grid-template-columns:1fr}body{padding:12px;max-width:600px}article{padding:12px}#notice{font-size:14px}header{margin-bottom:11px}#fold{font-size:14px;padding:5px 10px}#clock span{padding:7px 10px}#clock strong{font-size:19px}#boardTools button{font-size:14px;padding:7px}#boardTools{gap:5px}#next{flex-grow:1}h2{font-size:20px}}
+@media(max-width:365px){body{padding:7px}article{padding:9px}#boardTools button{font-size:13px;padding:7px 5px}header{font-size:12px}.group,.tools{gap:5px}}
+</style></head>
+<body>
+<header><b>连珠研究　/　末段证明　/　v73</b><span>单局示例 · 可离线逐手复盘</span></header>
+<div class="bar"><h1>黑 E7 后，白 I4 能把棋拖到第九手</h1><button id="fold"></button></div>
+<p id="notice"></p><p>Rapfi 最终报七手。反驳证书逐一排除了所有七手胜法。点「黑 E7」再选白 I4，就能重放黑方九手胜法。</p>
+<main><article>
+<div class="row"><h2 id="title"></h2><div id="now"></div></div>
+<div id="board"></div>
+<div id="boardTools" class="tools"><button id="undo">← 上一手</button><button id="reset">回到起点</button><button id="next" class="primary"></button></div>
+<small id="legend"></small>
+</article>
+<article>
+<div id="review">
+<div id="clock" aria-live="polite"></div>
+<h2 id="turn"></h2>
+<div id="instruction"></div>
+<div id="responses">
+<div class="row"><h3>选择白应</h3><small id="replyCount"></small></div>
+<div id="choose"><select id="selector" aria-label="所有白应"></select><button class="primary" id="play">落子</button></div>
+<div id="actions" class="tools"></div>
+<p id="passNote" class="muted">停手编号为 225，占一手，盘上不落子。</p>
+</div>
+<hr>
+<div class="row"><h3>本次续着</h3><button id="finish">沿最长线走完</button></div><div id="path" class="group"></div>
+<p id="trailHelp" class="muted">点手数可返回对应局面。最长线按证书里能让黑棋最晚成五的白应选择。</p>
+</div>
+<div id="compact" hidden>
+<h2>上层只见一个节点</h2>
+<div id="node"></div>
+<p id="foldHelp"></p>
+<div class="counts" id="foldCount"></div>
+<p>上层可记录起点、算法版本、搜索参数、首着、步数及证书摘要。复核时重新生成并比对摘要。本页预存完整证书，方便离线随时展开。</p>
+</div>
+<details><summary id="initialTitle"></summary><p id="initial"></p></details>
+</article></main>
+<article id="method"><h3>为什么强制防点只展开一条？</h3>
+<p>先核实白棋不能立刻获胜。如果黑下一手有且只有一个成五点，白棋必须堵住。其他白应都留着这个成五点，可以直接演示黑棋补五。有两个或更多成五点时，白一手最多挡住一个。没有这样的捷径时，证明需逐一覆盖全部白应。</p>
+<small id="how"></small>
+<details><summary>查看源文件摘要</summary><p><code id="digest"></code></p></details>
+</article>
+<footer>15 路，黑有禁手。本例末段允许白停手，覆盖该局面的全部白应。结论只适用于给定起点，不能据此判定开局或全树已证。</footer>
+<script>
+const db={"p":[112,188,140,108,172,152,170,122,156,220,158,43,154,104,143,72,123,96,127,110,113,138],"t":{"b":124,"d":9,"f":-3,"w":{"0":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"1":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"10":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"100":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"101":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"102":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"103":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"105":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"106":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"107":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"109":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"11":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"111":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"114":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"115":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"116":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"117":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"118":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"119":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"12":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"120":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"121":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"125":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"126":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"128":{"b":142,"d":5,"f":157,"w":{"157":{"b":141,"d":3,"f":-1,"w":{},"wins":[139,144]}},"wins":[157]},"129":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"13":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"130":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"131":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"132":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"133":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"134":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"135":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"136":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"137":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"139":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"14":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"141":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"142":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"144":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"145":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"146":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"147":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"148":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"149":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"15":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"150":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"151":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"153":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"155":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"157":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"159":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"16":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"160":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"161":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"162":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"163":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"164":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"165":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"166":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"167":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"168":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"169":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"17":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"171":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"173":{"b":128,"d":7,"f":98,"w":{"98":{"b":114,"d":5,"f":142,"w":{"142":{"b":115,"d":3,"f":-1,"w":{},"wins":[111,116]}},"wins":[142]}},"wins":[98]},"174":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"175":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"176":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"177":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"178":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"179":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"18":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"180":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"181":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"182":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"183":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"184":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"185":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"186":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"187":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"189":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"19":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"190":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"191":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"192":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"193":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"194":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"195":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"196":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"197":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"198":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"199":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"2":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"20":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"200":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"201":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"202":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"203":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"204":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"205":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"206":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"207":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"208":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"209":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"21":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"210":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"211":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"212":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"213":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"214":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"215":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"216":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"217":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"218":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"219":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"22":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"221":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"222":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"223":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"224":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"225":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"23":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"24":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"25":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"26":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"27":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"28":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"29":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"3":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"30":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"31":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"32":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"33":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"34":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"35":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"36":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"37":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"38":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"39":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"4":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"40":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"41":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"42":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"44":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"45":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"46":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"47":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"48":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"49":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"5":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"50":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"51":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"52":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"53":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"54":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"55":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"56":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"57":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"58":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"59":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"6":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"60":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"61":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"62":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"63":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"64":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"65":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"66":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"67":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"68":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"69":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"7":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"70":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"71":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"73":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"74":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"75":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"76":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"77":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"78":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"79":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"8":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"80":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"81":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"82":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"83":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"84":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"85":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"86":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"87":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"88":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"89":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"9":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"90":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"91":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"92":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"93":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"94":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"95":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"97":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]},"98":{"b":128,"d":7,"f":173,"w":{"173":{"b":114,"d":5,"f":142,"w":{"142":{"b":115,"d":3,"f":-1,"w":{},"wins":[111,116]}},"wins":[142]}},"wins":[173]},"99":{"b":128,"d":3,"f":-1,"w":{},"wins":[98,173]}},"wins":[]},"limit":9,"count":{"nodes":209,"explicit":208,"all":1,"implicit":41790,"double":203,"force":5},"sha":"fd0ef8f9ce137ead540c836db98189a6e3eb758ab34c03a118f8e1d3d6f5de07","digest":"3573b8efa21ecd75d80429f6ac8a55b3d8bd0cb1e388bf2f32d279d884af0d1c"},get=id=>document.getElementById(id),coord=v=>v===225?'停手':String.fromCharCode(65+v%15)+(15-Math.floor(v/15)),num=n=>n.toLocaleString('en-US');
+const root=db.p,kind=n=>n%2?'黑':'白',label=(v,n)=>kind(n)+' '+n+' '+coord(v),box=(t,n)=>'<span>'+t+'<strong>'+n+'</strong></span>';
+const set=(id,t)=>get(id).textContent=t,show=(id,ok)=>get(id).hidden=!ok;
+function btn(parent,text,click,cls=''){const b=document.createElement('button');b.textContent=text;b.onclick=click;b.className=cls;get(parent).append(b);return b}
+let moves=[],folded=false;
+function child(t,w){
+ if(t.w?.[w])return t.w[w];
+ if(t.f===-3)throw Error('未收录白应');
+ const b=t.wins.find(v=>v!==w);
+ if(b==null)throw Error('黑成五点缺失');
+ return {b,d:1,f:-2,w:{},wins:[],auto:true}
+}
+function state(){
+ const a=folded?[]:moves,p=root.concat(a);
+ let t=db.t;
+ for(let j=0;j+1<a.length;j+=2)t=child(t,a[j+1]);
+ const white=a.length%2===1,done=white&&t.f===-2,d=t.d-Number(white);
+ let options=[];
+ if(white&&!done){
+  const used=new Set(p);
+  for(let w=0;w<=225;w++)if(w===225||!used.has(w))options.push({w,d:child(t,w).d+1});
+  options.sort((x,y)=>y.d-x.d||Number(t.wins?.includes(y.w))-Number(t.wins?.includes(x.w))||x.w-y.w)
+ }
+ return {a,p,t,white,done,d,options}
+}
+function play(w){
+ if(folded){folded=false;render();return}
+ let s=state();if(s.done)return;
+ if(s.white&&!s.options.some(r=>r.w===w))return;
+ moves.push(s.white?w:s.t.b);render()
+}
+function restart(){folded=false;moves=[];render()}
+function finish(){
+ if(folded)folded=false;
+ while(moves.length<db.limit){const s=state();if(s.done)break;moves.push(s.white?s.options[0].w:s.t.b)}
+ render()
+}
+function five(p){
+ const b=p.at(-1),black=new Set(p.filter((v,i)=>i%2===0));
+ for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){
+  const row=[b];
+  for(let s of [-1,1]){
+   let x=b%15,y=Math.floor(b/15);
+   for(;;){x+=s*dx;y+=s*dy;const v=15*y+x;if(x<0||y<0||x>14||y>14||!black.has(v))break;
+    if(s<0)row.unshift(v);else row.push(v)}
+  }
+  if(row.length===5)return row
+ }
+ throw Error('未找到五连')
+}
+function draw({p,t,white,done,options}){
+ const x=i=>26+25*(i%15),y=i=>26+25*Math.floor(i/15);
+ let h='<svg viewBox="0 0 402 402" role="group" aria-label="15 路棋盘">';
+ for(let i=0;i<15;i++){let v=26+i*25;
+  h+='<path d="M26 '+v+'H376M'+v+' 26V376" stroke="#916d42" stroke-width=".8"/><text y="12" x="'+v+'">'+String.fromCharCode(65+i)+'</text><text x="7.5" y="'+(v+4)+'">'+(15-i)+'</text>'}
+ function stone(v,r,fill,edge,w,text,color){
+  h+='<circle cx="'+x(v)+'" cy="'+y(v)+'" r="'+r+'" fill="'+fill+'" stroke="'+edge+'" stroke-width="'+w+'"/>';
+  if(text)h+='<text class="stone" x="'+x(v)+'" y="'+(y(v)+3.7)+'" style="fill:'+color+'">'+text+'</text>'
+ }
+ for(let v of [48,56,112,168,176])stone(v,2.5,'#695038','none',0);
+ const win=done?five(p):[];
+ if(done)h+='<path d="M'+x(win[0])+' '+y(win[0])+'L'+x(win[4])+' '+y(win[4])+'" stroke="#248663" opacity=".75" stroke-width="24" stroke-linecap="round"/>';
+ p.forEach((v,i)=>{if(v!==225)stone(v,10.8,i%2?'#fffcf5':'#212923',win.includes(v)?'#63e8b3':i===p.length-1?'#c65827':'#706650',win.includes(v)||i===p.length-1?1.8:.8,i+1,i%2?'#332e24':'#fff')});
+ function hit(v,text,active){
+  h+='<g role="button" aria-label="'+text+'" data-v="'+v+'" tabindex="'+(active?'0':'-1')+'"><title>'+text+'</title><rect x="'+(x(v)-12.5)+'" y="'+(y(v)-12.5)+'" width="25" height="25" fill="transparent"/></g>'
+ }
+ if(!folded&&!done){
+  if(!white){stone(t.b,10.7,'#145344','#98f6b4',2,p.length+1,'#fff');hit(t.b,'黑 '+coord(t.b),true)}
+  else{
+   for(let v of t.wins||[])stone(v,10,'#fff2d1','#a35d13',1.6,'堵','#7f4b13');
+   if(t.f===-3)stone(options[0].w,10,'#eaf3f9','#295584',1.6,'荐','#295584');
+   for(let {w,d} of options)if(w!==225)hit(w,'白 '+coord(w)+'，含本手最多 '+d+' 手',w===options[0].w)
+  }
+ }
+ get('board').innerHTML=h+'</svg>';
+ for(let g of get('board').querySelectorAll('g[data-v]')){
+  g.onclick=()=>play(Number(g.dataset.v));g.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();g.onclick()}}
+ }
+}
+function describe(s){
+ const {t,white,done,d,options,p}=s;
+ const bb=coord(t.b),wins=(t.wins||[]).map(coord).join('、');
+ const head=done?'黑棋成五':white?'白 '+(p.length+1)+' 如何应对？':'黑 '+(p.length+1)+' · '+bb;
+ set('turn',head);
+ let a,b;
+ if(done){a='第 '+p.length+' 手，黑 '+bb+' 成五';b='从起点共走 '+moves.length+' 手，白停手也计入。可以退回上一手，比较另一种防守。'}
+ else if(!white){
+  if(t.f===-2){a='可直接成五';b=(t.auto?'上一手白棋未能封住全部成五点。':'')+'黑走 '+bb+' 即可结束。'}
+  else if(t.f===-3){a='先走 '+bb+'，再看全部白应';b='这手没有立即成五点。证书逐一检查了 '+Object.keys(t.w).length+' 个白应，包含停手。'}
+  else if(t.f===-1){a='同时威胁 '+wins;b='黑走 '+bb+' 后，白一手无法封住所有成五点。'}
+  else{a='迫使白棋防守 '+coord(t.f);b='黑走 '+bb+' 后，只需继续展开白 '+coord(t.f)+'。白若走别处或停手，黑下一手就能成五。'}
+ }else if(t.f===-3){
+  const long=options.filter(z=>z.d===d);
+  a=long.slice(0,3).map(z=>coord(z.w)).join('、')+(long.length>3?' 等':'')+'可把对局拖得最久';
+  const groups={};for(let z of options)groups[z.d]=(groups[z.d]||0)+1;
+  b=Object.keys(groups).reverse().map(k=>groups[k]+' 个白应最多还走 '+k+' 手').join('，')+'。均从当前这手白棋算起。'
+ }else if(t.f===-1){a='双重威胁 · '+wins;b='白可以封住其中一个点，黑会在另一个点成五。也可点任意空位试走。'}
+ else{a='唯一防点 · '+coord(t.f);b='白堵住 '+coord(t.f)+' 后需要继续查证。其他 '+(options.length-1)+' 个白应均留下这个成五点。'}
+ get('instruction').className=done?'done':'';
+ get('instruction').innerHTML='<b>'+a+'</b><p>'+b+'</p>';
+}
+function render(){
+ const s=state(),{p,t,a,white,done,d,options}=s;
+ const next=white?options[0]?.w:t.b;
+ set('fold',folded?'展开证书':'收起为一个节点');
+ show('review',!folded);show('compact',folded);
+ set('title',folded?'起点局面':done?'黑棋已成五':(a.length?'续着 '+a.length+' 手':'起点局面'));
+ set('now',folded?'黑先 · 已证':done?'共 '+p.length+' 手':(white?'白':'黑')+' '+(p.length+1)+' · 最多余 '+d+' 手');
+ get('undo').disabled=folded||!a.length;
+ get('reset').disabled=!folded&&!a.length;
+ set('next',folded?'继续展开':done?'再走一遍':white?'白 '+coord(next)+' · 最长 →':'黑 '+coord(next)+' →');
+ get('next').onclick=folded?toggle:done?restart:()=>play(next);
+ set('legend',folded?'只显示证书起点，展开后可逐手查看。':done?'绿色描边标出黑棋五连。':white?(t.f===-3?'“荐”标出一条最长应手。':'“堵”标出黑棋成五点。')+'任点空位下白棋，也可选择停手。':'绿色棋子预览证书黑着，点它落子。橙圈标记上手。');
+ draw(s);if(folded)return;
+ get('clock').innerHTML=box('按证书最多还需',d+' 手')+box('本例上限还余',db.limit-a.length+' 手');
+ describe(s);show('responses',white&&!done);show('finish',!done);
+ get('actions').replaceChildren();get('selector').replaceChildren();
+ if(white&&!done){
+  set('replyCount',(options.length-1)+' 个空位 + 停手');
+  for(const z of options){
+   const tag=t.f>=0&&z.w===t.f?' · 唯一防点':t.f===-1&&t.wins.includes(z.w)?' · 防一端':t.f===-3&&z.d===d?' · 最长':'';
+   get('selector').add(new Option(coord(z.w)+' · 余 '+z.d+' 手'+tag,z.w))
+  }
+  const picks=t.f===-3?options.filter(z=>z.d===d).map(z=>z.w).slice(0,3):t.wins;
+  for(let w of picks)if(w!==225)btn('actions',(t.f===-3?'白 ':'堵 ')+coord(w),()=>play(w),'win');
+  btn('actions','白停手',()=>play(225));
+ }
+ get('path').replaceChildren();
+ btn('path','起点',restart);
+ a.forEach((v,i)=>btn('path',label(v,root.length+i+1),()=>{moves=moves.slice(0,i+1);render()}));
+}
+function toggle(){folded=!folded;render()}
+get('undo').onclick=()=>{moves.pop();render()};
+get('fold').onclick=toggle;get('reset').onclick=restart;
+get('play').onclick=()=>play(Number(get('selector').value));
+get('finish').onclick=finish;
+const first=coord(db.t.b),n=db.t.d,num0=root.length,c=db.count;
+set('notice','已走 '+num0+' 手，轮到黑棋。黑 '+first+' 后，即使白棋选择最能拖延的应手，按这份证书也可在 '+n+' 手内成五。');
+set('initialTitle','查看起点前 '+num0+' 手棋谱');
+set('initial',root.map(coord).join(' '));
+set('how','黑白各走一次算两手。证书用时按最长分支计算，包含最后成五。');
+set('digest','plus9.json　SHA-256　'+db.sha+'　｜　proof　SHA-256　'+db.digest);
+get('node').innerHTML='<h2>黑 '+first+' · '+n+' 手内胜</h2><p>第 '+num0+' 手后，黑先。已覆盖末段全部白应，含停手。</p><code>'+db.digest.slice(0,20)+'…</code><br>';
+btn('node','从起点展开',restart,'primary');
+set('foldHelp','展开时有 '+num(c.nodes)+' 个显式黑着节点。上层只需引用一条已验证结论，未单独展开的补五仍可在棋盘演示。');
+get('foldCount').innerHTML=box('显式黑着节点',num(c.nodes))+box('上层引用',1+' 个节点');
+render()
+</script></body></html>

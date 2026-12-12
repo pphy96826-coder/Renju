@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>H8 · 全白应待证局面 · v75</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5ee;color:#203e37;font:15px/1.55 system-ui,"PingFang SC",sans-serif}main{max-width:1150px;margin:auto;padding:20px}header,.line,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,.line{justify-content:space-between}header{border-bottom:1px solid #c6d5ca;padding-bottom:12px;letter-spacing:.08em;font-size:14px}a{color:#195a4c}h1,h2{font-family:Georgia,"Songti SC",serif;margin:12px 0}h1{font-size:29px}h2{font-size:20px;margin:0}small,footer{color:#57706a;font-size:13px}.sheet{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin:15px 0}.pane,.filter{background:#fffefa;border:1px solid #d1dcd3;border-radius:15px;padding:16px;min-width:0}.filter{padding:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}button,select,input{font:inherit;color:inherit;border:1px solid #cad5cc;background:#fffefa;padding:7px 11px;border-radius:8px;max-width:100%}button,select{cursor:pointer}button:hover,button[aria-pressed=true]{background:#18574b;color:#fff;border-color:#18574b}button:disabled{opacity:.4;cursor:default}input{width:132px}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #50930e}#index{margin-left:auto;font-variant-numeric:tabular-nums}svg{width:100%;height:auto;display:block;margin-top:12px}.mono{font:15px/1.7 ui-monospace,monospace;overflow-wrap:anywhere;margin:10px 0}.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:13px;margin:10px 0}.legend span:before{content:'●';color:var(--c);margin-right:4px}.group{border-top:1px solid #d8dfd7;margin-top:10px;padding-top:10px}.group b{color:var(--c)}.moves{overflow:auto;max-height:165px;margin:6px 0}.moves button{font:14px ui-monospace,monospace;margin:3px;padding:6px 8px}.chip{background:#e7f0e6;color:#18574b;padding:3px 9px;border-radius:8px}#selected{border-left:3px solid #297566;background:#edf3ed;padding:9px 12px;margin:10px 0}#summary{font-variant-numeric:tabular-nums}[hidden]{display:none!important}
+@media(max-width:760px){main{padding:12px}.sheet{grid-template-columns:1fr}.pane{padding:12px}h1{font-size:24px;margin:6px 0}.line{gap:4px}.filter{gap:7px}header{letter-spacing:0}#index{margin-left:0}}
+</style>
+<main>
+<header><b>连珠研究　 /　 H8　 /　 v75</b><div><a href="Tree-v74.html">宽八原树</a>　<a href="Remaining-v75.csv" download>下载缺口表</a></div></header>
+<div class="line"><h1>全白应待证局面</h1><div id="summary"></div></div>
+<div class="filter"><select aria-label="代表白二" id="root"><option value="">全部白二</option></select><select aria-label="分组" id="type"><option value="0">全部待证局面</option><option value="1">只差一应</option><option value="2">含原八应</option><option value="3">含区内额外应</option><option value="4">含区外应</option></select>
+<input id="query" placeholder="编号或棋序" aria-label="按编号或棋序筛选"><button id="reset">重置</button><span id="index"></span><button id="prev">上一个</button><button id="next">下一个</button></div>
+<div class="sheet" id="pair"><section class="pane"><div class="line"><h2 id="heading"></h2><span id="cap"></span></div><div id="board"></div><div id="key" class="legend"></div></section>
+<section class="pane"><div class="line"><h2>待证白应</h2><span class="chip" id="count"></span></div>
+<div id="selected"></div><small>点选棋盘上的标记或下方坐标，可定位该白应。</small><div id="groups"></div>
+<div class="group"><b>代表棋序</b><div id="path" class="mono"></div></div>
+</section></div><p hidden id="empty">没有匹配的局面。请修改筛选条件或重置。</p>
+<footer>这份离线快照按完整同色棋盘合并换序，白二只标记一条代表路径。按待证数从少到多排列，同数时先看更深的局面。类别筛选保留符合条件的父盘，并显示该盘所有待证点。<br>黑先 H8，有禁手，合计最多 35 手。这里只扩展 v74 已有父局面，原八应也需验证其后所有实际白应。待证表示尚无通过复验的胜法。根局面尚未完成全白应证明。</footer>
+</main>
+<script>
+const data=__DATA__, $=id=>document.getElementById(id), num=n=>n.toLocaleString('en-US'), coord=n=>'ABCDEFGHIJKLMNO'[n%15]+(15-Math.floor(n/15)), titles=['原八应内','区内额外','生成区外'], colors=['#ac3426','#965400','#3e5ba9'];
+const T=data.totals,nleft=r=>r[2].length+r[3].length+r[4].length;
+$('summary').textContent='已闭合 '+num(T.closed)+' / '+num(T.parents)+' 个父盘　·　还差 '+num(T.remaining)+' 个白应';
+$('key').innerHTML=titles.map((x,i)=>'<span style="--c:'+colors[i]+'">'+x+'</span>').join('');
+for(const x of data.openings) $('root').add(new Option('白二 '+x,x));
+let list=[],index=0;
+function filter(){let t=+$('type').value,r=$('root').value,q=$('query').value.toUpperCase().replace(/\s+/g,' ').trim();
+list=data.rows.filter(a=>(!r||coord(a[1][1])===r)&&(!t||(t===1?nleft(a)===1:a[t].length))&&(!q||(/^\d+$/.test(q)?a[0]===+q:(' '+a[1].map(coord).join(' ')+' ').includes(' '+q+' '))));
+index=0;draw()}
+function draw(w){let a=list[index];$('index').textContent=(a?index+1:0)+' / '+num(list.length);$('pair').hidden=!a;$('empty').hidden=!!a;$('prev').disabled=index<=0;$('next').disabled=index+1>=list.length;if(!a)return;
+let p=a[1],sets=a.slice(2);if(w==null)w=sets.flat()[0];let k=sets.findIndex(v=>v.includes(w));
+$('heading').textContent='白 '+(p.length+1)+'　·　父盘 #'+a[0];$('cap').textContent='落子后最多余 '+(34-p.length)+' 手';$('count').textContent=nleft(a)+' 个待证';
+$('selected').textContent='白 '+(p.length+1)+'　'+coord(w)+'　·　'+titles[k];$('path').textContent=p.map(coord).join(' ')+' → 白 '+coord(w);
+let s='<svg role="img" aria-label="十五路棋盘" viewBox="0 0 508 508"><rect width="508" height="508" rx="12" fill="#f2d6a5"/>';
+for(let i=0;i<15;i++){let x=40+i*31;s+='<path d="M40 '+x+'H474 M'+x+' 40V474" stroke="#947448" stroke-width=".85"/><g text-anchor="middle" font-size="13" fill="#674925"><text x="'+x+'" y="23">'+coord(i)[0]+'</text><text x="18" y="'+(x+5)+'">'+(15-i)+'</text></g>'}
+for(let b=0;b<225;b++){let x=40+(b%15)*31,y=40+Math.floor(b/15)*31,j=p.indexOf(b),i=sets.findIndex(v=>v.includes(b));
+if(j>=0){s+='<circle cx="'+x+'" cy="'+y+'" r="13.6" stroke="#453726" fill="'+(j%2?'#fffdf4':'#232a26')+'"/><text x="'+x+'" y="'+(y+4)+'" font-size="12" text-anchor="middle" fill="'+(j%2?'#252825':'#fff')+'">'+(j+1)+'</text>'}
+else if(i>=0){s+='<g data-w="'+b+'" style="cursor:pointer"><title>'+coord(b)+' · '+titles[i]+'</title><circle cx="'+x+'" cy="'+y+'" r="14" fill="transparent"/><circle cx="'+x+'" cy="'+y+'" r="'+(w===b?11:5.8)+'" stroke="'+(w===b?'#fff':'#fff4db')+'" stroke-width="2" fill="'+colors[i]+'"/></g>'}
+else if([48,56,112,168,176].includes(b))s+='<circle cx="'+x+'" cy="'+y+'" r="3" fill="#735332"/>'}
+$('board').innerHTML=s+'</svg>';
+if($('groups').dataset.id!==String(a[0])){$('groups').innerHTML=sets.map((v,i)=>v.length?'<div class="group" style="--c:'+colors[i]+'"><b>'+titles[i]+' · '+v.length+'</b><div class="moves">'+v.map(b=>'<button data-w="'+b+'">'+coord(b)+'</button>').join('')+'</div></div>':'').join('');$('groups').dataset.id=a[0]}
+for(let el of $('groups').querySelectorAll('button'))el.setAttribute('aria-pressed',+el.dataset.w===w)}
+$('pair').onclick=e=>{let el=e.target.closest('[data-w]');if(el)draw(+el.dataset.w)};
+$('root').onchange=$('type').onchange=$('query').oninput=filter;
+$('prev').onclick=()=>{index--;draw()};$('next').onclick=()=>{index++;draw()};
+$('reset').onclick=()=>{$('root').value=$('query').value='';$('type').value='0';filter()};filter()
+</script></html>

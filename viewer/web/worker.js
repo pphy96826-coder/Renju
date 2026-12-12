@@ -1,12 +1,11 @@
 // Render exact low-resolution levels away from the input thread. One worker
 // handles both canvases. The main thread sends a short white-move prefix.
 let game,tree,prefix='',position,surface,high,image,motion=false;
-const heatHue=(x,d)=>d.max===d.min?187:x===d.max?39:174+114*(x-d.min)/(d.max-d.min);
 onmessage=async e=>{
  const m=e.data;
  if(m.picture){image=await createImageBitmap(m.picture);atlas=m.atlas;postMessage({artReady:true});return}
  if(m.init){
-   game=new Strategy(m.meta,m.bytes);
+   layers=m.layers;game=new Strategy(m.meta,m.bytes);
    position=game.root;tree=model(game,game.root,m.positions);
    surface=new OffscreenCanvas(252,205);
    postMessage({start:true});return;

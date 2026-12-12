@@ -139,8 +139,8 @@ function paintWorld(v,time){
     visible.push(n);
     const twig=n.twig;
     const path=zoom>=3.7&&d.ds[n.w]>v.frontier.q.length+2?n.link:n.path;
-    beam(c,path,v.flow.weights[n.w]*v.flow.unit,n.h,twig.hinge,twig.spin,1-level*.57,0,1,waves[twig.j]);
-    if(!lite&&zoom<5)c.stamp(n.glow,x,y,0,2.43,.21+.069*Math.sin(t*1.52+n.phase),true);
+    beam(c,path,v.flow.weights[n.w]*v.flow.unit,endHue(d.ds[n.w]),twig.hinge,twig.spin,1-level*.57,0,1,waves[twig.j]);
+
   }
   for(const n of visible){
     const [x,y]=n.live;
@@ -154,8 +154,8 @@ function paintWorld(v,time){
       if(!c.visible(p[0],p[1],20))continue;
       const last=track(n,tree,Math.max(0,q-.033),waves),mid=lerp(p,last,.5);
       c.stamp('streak',mid[0],mid[1],angle(last,p),Math.max(.18,dist(last,p)/39),.8,true);
-      c.stamp(n.glow,p[0],p[1],0,.52,.84,true);
-      c.stamp('particle',p[0],p[1],0,1.29,.96,true);
+
+
     }
     if(!lite)for(let i=0;i<85;i++){
       const a=(i*.07313+t*.043)%1;
@@ -164,17 +164,19 @@ function paintWorld(v,time){
   }
   for(const n of visible){
     const [x,y]=n.live;
-    const ratio=(d.ds[n.w]-d.min)/(d.max-d.min||1);
-    const r=(.69+ratio*.25)*(1-.77*level);
-    if(zoom<6||d.ds[n.w]===v.frontier.q.length+2)c.stamp(v.levels?tex('j',heatHue(d.ds[n.w],d)):n.gem,x,y,0,r,d.ds[n.w]===v.frontier.q.length+2?1:1-level*.84);
+    const r=strandRank(d.counts[n.w],d);
+    const angle=n.dir+n.twig.spin+waves[n.twig.j];
+    const terminal=d.ds[n.w]===v.frontier.q.length+2;
+    if(zoom<5||terminal)c.stamp(tex('t',endHue(d.ds[n.w])),x,y,angle,.92+.13*r,
+      terminal?1:1-level,.08,.58+r*.63);
     if(!lite&&n.id%7===0&&zoom<3){
       const breath=Math.sin(t*2.13+n.seed);
       if(breath>0)c.stamp(n.flare,x-3,y-4,0,1.25,.89*breath,true);
     }
   }
   if(c.visible(600,803,100)){
-    c.stamp('g31',600,803,0,4.1,.57,true);
-    c.stamp('pearl',600,803,0,1+.053*Math.sin(2.56*t));
+
+    c.stamp('source',600,803,0,1,.91+.09*Math.sin(2.56*t));
   }
   c.end();
 }
@@ -191,6 +193,5 @@ function activeRay(v,n,c,t,bright){
     flare(c,p,width*6,color);
   }
   const r=v.z<3?13:5.2;
-  radiance(c,n.live,r*4.5,color,.82);jewel(c,n.live,r,color);
-  c.beginPath();c.arc(...n.live,r*1.47+.83*Math.sin(t*3),0,TAU);c.strokeStyle='#fff';c.lineWidth=width*1.47;c.stroke();
+  sight(c,n.live,r*1.17,'#fff9d9');
 }

@@ -134,7 +134,7 @@ class ExactGraph extends Camera {
      const hot=active||hovered;
      this.hits.push({s,reply,cut,x,y,w:z<.44?6:wd,h:z<.44?6:ht});
      if(z<.44){
-       disk(c,[x,y],hot?3.5:clamp(7*z,.49,3.5),hot?'#ffe091':cut?'#c0f7f5':hs(hue,72,69,.94));return;
+       const l=clamp(26*z,2,11);stroke(c,[[x-l,y],[x+l,y]],hot?2.5:clamp(8*z,.64,3.5),hot?'#ffe091':hs(hue,89,76,.94));return;
      }
      c.save();c.translate(x,y);c.scale(scale,scale);
      const glow=active?'#ffe19f':hovered?'#c2ffff':hs(hue,85,76,.55);
@@ -163,7 +163,7 @@ class ExactGraph extends Camera {
        const peek=focus?.s.parent&&eq(focus.s.parent,e.s)&&focus.s.ws.at(-1)===white;
        const bright=path||peek||hoverBoard===white&&eq(state,e.s);
        if((y< -32||y>h+32)&&!bright)continue;
-       const hue=heatHue(d,e.d);
+       const hue=endHue(e.d.ds[white]);
        if(wx>0&&x<w)edge([x,y0],[wx,y],r.width,hue,bright);
        if(y< -32||y>h+32)continue;
        count++;

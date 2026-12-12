@@ -1,6 +1,6 @@
 # 连珠必胜树 · H8
 
-[在线棋盘与必胜树](https://pphy96826-coder.github.io/Renju/)　·　[下载离线版](https://pphy96826-coder.github.io/Renju/Play-v81.html)　·　[证明与规则](proof/Summary-v80.md)　·　[全盘复验](#复验证书)
+[在线封面](https://pphy96826-coder.github.io/Renju/)　·　[直接选枝](https://pphy96826-coder.github.io/Renju/#play)　·　[证明过程](guide/PROOF.md)　·　[下载离线版](https://pphy96826-coder.github.io/Renju/Play-v81.html)　·　[证明与规则](proof/Summary-v80.md)　·　[全盘复验](#复验证书)
 
 [![H8 连珠必胜树，224 个白二落点组成 35 个对称枝簇](docs/poster.webp)](https://pphy96826-coder.github.io/Renju/)
 
@@ -20,12 +20,16 @@
 
 ## 在棋盘上读证明
 
-打开[互动网页](https://pphy96826-coder.github.io/Renju/)即可执白。也可以下载 [Play-v81.html](https://github.com/pphy96826-coder/Renju/raw/refs/heads/main/docs/Play-v81.html) 后断网打开，使用支持 `DecompressionStream` 的现代浏览器。
+[打开立体树](https://pphy96826-coder.github.io/Renju/#play)，或下载 [Play-v81.html](https://github.com/pphy96826-coder/Renju/raw/refs/heads/main/docs/Play-v81.html) 后断网打开。需要支持 `DecompressionStream` 的现代浏览器。
 
-- **最长手数**会在每个空点显示下在那里之后，白方沿当前固定策略最多可以把终局拖到第几手。金色是同局面中最长的选择。
-- **琉璃树**可悬停预览、拖动和连续缩放。彩珠对应白着和固定黑应，枝簇是边的归组。放大后展示对应局面的后续。触屏轻点预览，双指缩放。
-- **逐手结构**单独画出白节点和黑节点。点击白节点停在黑应之前。点击加号可以并排展开多支。棋序上的每一手都可以回看。
-- 试试[白六成三、黑七抢攻的例子](https://pphy96826-coder.github.io/Renju/?moves=G15+I15+H15+E11)。也可以导入白着 `G15 I15 H15 E11`，完整棋序为 `H8 G15 I7 I15 G9 H15 F10 E11 J6`。
+1. 选择「俯视」，把鼠标移到 **I9**。左侧棋盘预览白 I9 和黑 G9。单击这一束，再点「进入下一层」，或者直接双击它。黑棋按谱应答后，选 **I7** 就会看到黑 G10。也可以在棋盘上单击空点。触屏上轻点一束预览，再点同一束确认。
+2. 选择「3D」或「侧视」看不同高度的分支。拖动旋转，按住 Shift 拖动平移，滚轮缩放。每一层对应一手。只有选中的白着层收紧，截面积占比等于这手保留的棋序比例。缩放、旋转与回看都不落子。「定位」回到当前分支，「悔棋」退回上一轮。
+3. 全树有 **7,376,459,620,884** 条终局棋序。相同棋盘经不同顺序抵达分别计数。每条棋序在计数时权重相同。网页按缩放和像素预算合并显示细丝，[各手数的计数](viewer/layers.csv)独立于绘制精度。封面的「琉璃树」按开局对称归组，「逐手图」则拆开白着和黑应。
+4. 「原谱最长」显示下在该点后，白方能把固定策略拖到的最晚终局手数，包含已经下过的棋子。试试[白 18 落 O10](https://pphy96826-coder.github.io/Renju/?case=o10#play)。原谱黑 K12 最晚第 31 手获胜，改走 E11 可缩短到第 27 手。[查看对照证据](examples/ply18/)。
+
+## 从宽八走向全盘
+
+[完整过程](guide/PROOF.md)记录强应优先、动态回退、短杀、局部迁移和逐批复验。先在八个白二开局下补完全部白应，再将已证子树尝试迁移到其余 27 个代表。最后 224 条代表白四逐条修复，见[修复表](proof/Repairs-v80.csv)。[研究目录](research/)包含各阶段的项目源码和三组可单独恢复的中间证书。
 
 ## 复验证书
 
@@ -61,10 +65,11 @@ python3 -B tools/short.py --line "H8 G15 I7 I15 G9 H15" --limit 10 --verify exam
 make site
 make lines
 make compare
+make case
 python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ```
 
-编译需要 zlib 开发文件，两条测试需要 Node.js 20+。打开 [本地网页](http://127.0.0.1:8000/)。[构建说明](viewer/README.md)介绍了有向无环图压缩、最长手数、边宽、分层绘制和测试。
+编译需要 zlib 开发文件，网页回归测试需要 Node.js 20+。打开 [本地网页](http://127.0.0.1:8000/)。[构建说明](viewer/README.md)介绍了有向无环图压缩、最长手数、边宽、分层绘制和测试。
 
 ## 使用许可
 

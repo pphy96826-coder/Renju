@@ -7,3 +7,7 @@ proof/** -text
 *.csv -text
 docs/Play-v81.html -text -diff
 docs/index.html -text -diff
+
+# Historical artifacts also have byte-for-byte SHA-256 manifests.
+research/** -text
+*.csv whitespace=cr-at-eol

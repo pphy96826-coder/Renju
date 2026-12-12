@@ -1,6 +1,6 @@
 // Differential replay using the v80 reader from before the DAG compiler.
 const fs=require('fs');global.self=global;
-const original=(()=>{ %OLD%
+const original=(()=>{ /* INSERT_V80_READER */
 return {config,load,follow,prefix};
 })();
 const data=JSON.parse(fs.readFileSync('cache/manifest.json'));

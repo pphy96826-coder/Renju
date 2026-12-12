@@ -51,13 +51,19 @@ function makeAtlas(scale){
       }
       stroke(c,[[0,-14],[256,-14]],1.6,hs(hue,100,97,.96));
     });
-    add('j'+i,[-12,-12,24,24],2.8,c=>jewel(c,[0,0],10,i*6));
+    add('t'+i,[-20,-9,34,18],2.8,c=>tuft(c,i*6));
     add('g'+i,[-26,-26,52,52],1.1,c=>radiance(c,[0,0],25,i*6,1));
     add('f'+i,[-19,-19,38,38],1.25,c=>flare(c,[0,0],10,i*6));
   }
-  add('pearl',[-40,-40,80,80],2.3,c=>{
-    radiance(c,[0,0],38,192,.54);jewel(c,[0,0],21,184);
-    c.beginPath();c.arc(0,0,29,0,TAU);c.strokeStyle=hs(186,97,89,.86);c.lineWidth=1.55;c.stroke();
+  add('source',[-52,-47,104,75],2.3,c=>{
+    for(let i=-9;i<=9;i++){
+      const path=cubic([i*.34,14],[i*1.7,1],[i*1.9,-11],[i*2.1-16,-43],12);
+      stroke(c,path,i%2?.88:1.8,hs(178+(i+9)*3,98,83,.8));
+    }
+    for(let j=0;j<3;j++){
+      c.beginPath();c.ellipse(0,14,25+j*11,2.6+j*2.5,0,0,TAU);
+      c.strokeStyle=hs(177+j*18,98,88,.9-j*.2);c.lineWidth=1.41;c.stroke();
+    }
   });
   add('ripple',[-215,-33,430,66],1.7,c=>{
     c.beginPath();c.ellipse(0,0,210,30,0,0,TAU);c.strokeStyle='rgba(140,234,255,.63)';c.lineWidth=1.36;c.stroke()

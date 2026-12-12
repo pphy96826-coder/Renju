@@ -1,0 +1,93 @@
+// Optical sampling only. The histogram, hit test, next move and area
+// calculation always see the original integer counts. A rendered ray
+// covers a disjoint integer interval, never a fabricated continuation.
+const GOLDEN=2.399963229728653;
+function resolutionFor(v,select=false,quick=false){
+ const d=v.a*STONE*v.px;
+ // Discrete detail steps keep the same ray layout through small zooms.
+ if(quick)return 3;
+ const level=2**Math.ceil(Math.log2(Math.max(4,d)/1.48));
+ return Math.min(select?768:192,Math.max(10,level*(select?3:1)));
+}
+function samplesFor(row,goal){
+ const cached=row.rays;
+ if(cached?.goal===goal)return cached;
+ const a=[],howMany=row.count,spans=[];
+ const minimum=row.bands.length;
+ let length=0;
+ const rest=Math.max(0,goal-minimum);
+ for(const bin of row.bands){
+   const n=bin.hi-bin.lo;
+   const size=Math.min(n,1+Math.round(rest*n/howMany));
+   const start=length;length+=size;
+   spans.push({bin,size,start});
+ }
+ const phase=row.w*1.48257;
+ for(const {bin,size,start} of spans){
+   const n=bin.hi-bin.lo;
+   const share=n/howMany;
+   for(let i=0;i<size;i++){
+     const j=i+start;
+     const lo=bin.lo+Math.floor(n*i/size);
+     const hi=bin.lo+Math.floor(n*(i+1)/size);
+     // Area-uniform phyllotaxis inside a round socket. Terminal classes
+     // are stratified so that even a rare length reaches its true tip.
+     const theta=phase+GOLDEN*j;
+     const r=length===1?0:Math.sqrt((j+.49)/length)*.987;
+     const end=bin.end;
+     const density=share*length/size;
+     const transmission=.25+.69*Math.min(1,Math.pow(density,.23));
+     const tag=(j*.61803398875+row.w*.73107+end*.10919)%1;
+     const rgb=filamentColour(end);
+     a.push({x:r*Math.cos(theta),z:r*Math.sin(theta),tag,end,bin,lo,hi,opacity:transmission,rgb});
+   }
+ }
+ return row.rays={goal,list:a};
+}
+// New local samples are generated only after the player chooses a reply.
+// A disk at depth 17 never allocates its theoretical 16^17 parent grid.
+// Only the active white section is gathered. Both adjacent black
+// planes are fixed, including the tangent. No displacement propagates
+// into a prior or subsequent ply. The square of the waist diameter is
+// its exact fraction of the parent game count.
+function gatherAt(plan,row,ply,amount=1){
+ if(!row||amount===0||ply<=plan.n||ply>=plan.n+2)return 1;
+ const d=1-Math.abs(ply-(plan.n+1));
+ return mix(1,Math.sqrt(row.count/plan.total),ease3(d)*amount);
+}
+function viewBasis(ink,amount,steps=2){
+ const {v,plan,only}=ink,px=ink.c.canvas.width/v.w,py=ink.c.canvas.height/v.h;
+ const by=v.by,ay=v.ay,bx=v.bx,ax=v.ax;
+ const end=plan.s.finish;
+ const basis=[],side=false;
+ const span=end-plan.n,n=plan.n;
+ const slices=Math.max(steps,Math.ceil(steps*35/span));
+ const put=k=>{
+   const u=clamp((k-n)/plan.spread,0,1);
+   const rot=side?0:.085*Math.sin(TAU*u)*Math.sin(Math.PI*u);
+   const co=Math.cos(rot),si=Math.sin(rot);
+   const a=bx*co-ax*si,b=bx*si+ax*co;
+   const owner=ownerAt(v,plan,k);
+   const origin=worldPoint(v,owner?owner[0]:0,owner?owner[1]:0,k);
+   const r=pitchAt(plan,k)*v.a*(owner?owner[2]:1);
+   const size=(side?BOARD_SPAN/224:STONE)*r*px;
+   const factor=gatherAt(plan,only,k,amount);
+   basis.push({k,x:origin[0]*px,y:origin[1]*py,z:origin[2]*v.a*px,
+     xx:r*a*px,xz:-r*b*px,yx:r*b*by*py,yz:r*a*by*py,zx:r*b*ay*px,zz:r*a*ay*px,
+     diameter:size,compact:size*factor,factor,transmission:1-ease3((by-.79)/.21)*(1-ease3((u-.96)/.04))});
+ };
+ put(1);
+ for(let k=1;k<end;k++){
+   const N=k<n?1:Math.min(48,Math.max(k<n+2&&only?12:1,slices));
+   for(let i=1;i<=N;i++)put(k+i/N);
+ }
+ return {basis,px,py,side};
+}
+function travelRays(row){
+ if(row.travel)return row.travel;
+ return row.travel=[-.68,0,.68].map((x,i)=>{
+   const band=row.bands.find(b=>b.hi>=row.start+row.count*(i+.5)/3);
+   const end=i===1?row.end:band.end;
+   return {x,z:i===1?.52:-.31,end,tag:.15+.33*i,opacity:.97,rgb:filamentColour(end)};
+ });
+}

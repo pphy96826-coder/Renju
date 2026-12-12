@@ -1,0 +1,23 @@
+import drive74,priority74 as policy
+import resident74,hunt74,importlib,pressure74,sweep74
+importlib.reload(policy)
+import commit74
+if not getattr(commit74,"checked_markers",False):
+    importlib.reload(commit74)
+    commit74.checked_markers=True
+commit74.install()
+def schedule(*args):
+    import cProfile,pstats
+    log=policy.D74/'plan.profile'
+    if not log.exists() or (policy.D74/'reprofile').exists():
+        (policy.D74/'reprofile').unlink(missing_ok=True)
+        profiler=cProfile.Profile()
+        tasks=profiler.runcall(policy.priority,*args)
+        with log.open('w') as output:
+            stats=pstats.Stats(profiler,stream=output)
+            stats.sort_stats('cumulative').print_stats(50)
+            stats.sort_stats('tottime').print_stats(35)
+        return tasks
+    return policy.priority(*args)
+Hunter=sweep74.Scout
+drive74.rapidbatch=resident74.batch

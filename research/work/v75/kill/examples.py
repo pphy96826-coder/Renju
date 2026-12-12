@@ -1,0 +1,8 @@
+"""Real positions selected from v74 experiments. The third field is the first Black move."""
+CASES = [
+    (11, '7061627151507e8c7282425f447d6e8b5446523253553660', 69),
+    (13, '706162546f7151605f6d4f3f7e508c9a8d7f8b8e',155),
+    (15, '706162546f7151605f4f8c6d7e9a8e7c8d40',94),
+    (17, '7061627151507e8c7282425f447d6e8b5446',82),
+    (19, '7061627151507e8c7282425f447d6e8b',84),
+]

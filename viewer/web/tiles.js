@@ -9,6 +9,30 @@ function askForArt(){
  const source=$('texture')?Promise.resolve(new Blob([cacheBytes('texture')],{type:'image/webp'})):fetch('canopy.webp').then(r=>r.blob());
  source.then(picture=>{renderer?.postMessage({picture,atlas})}).catch(fallbackWorker);
 }
+const openingCrowns=new Image();
+let crownsReady=false;
+function rememberTile(key,value){
+ if(photos.size>=248){
+   const oldest=photos.keys().next().value;
+   photos.get(oldest).bitmap.close?.();photos.delete(oldest);
+ }
+ photos.set(key,value);
+}
+// Every tile is an exact picture of one physical opening. Recover its
+// child mask from the uncompressed records, not the pixels on the page.
+function openingTile(w){
+ const slot=w>112?w-1:w;
+ const [rep,k]=meta.physical[w],rows=meta.first[rep],inv=inverse[k];
+ const depths=new Uint8Array(225);
+ let end=0,choice=-1;
+ for(let i=0;i<225;i++){
+   const id=rows[inv[i]];
+   if(!id)continue;
+   depths[i]=4+game.depth(id);
+   if(depths[i]>end){end=depths[i];choice=i}
+ }
+ return {bitmap:openingCrowns,rect:[(slot%16)*168,Math.floor(slot/16)*137,168,137],choice,end,depths};
+}
 function releaseJob(msg){
  const path=jobs.get(msg.key);
  if(!path){msg.bitmap.close?.();return}
@@ -18,11 +42,7 @@ function releaseJob(msg){
    for(const v of views)if(v.wanted?.has(msg.key)){v.lastPaint='';invalidate(v)}
    scheduleTiles();return;
  }
- if(photos.size>=248){
-   const oldest=photos.keys().next().value;
-   photos.get(oldest).bitmap.close?.();photos.delete(oldest);
- }
- photos.set(msg.key,msg);
+ rememberTile(msg.key,msg);
  for(const v of views)if(v.wanted?.has(msg.key))invalidate(v);
  scheduleTiles();
 }
@@ -44,12 +64,15 @@ function startTiles(){
    };
    renderer.onerror=e=>{console.warn('小树使用分时绘制',e.message);fallbackWorker()};
    // The packed bytes stay read-only in both readers.
-   renderer.postMessage({init:true,meta,bytes:game.u,positions:meta.positions});
+   renderer.postMessage({init:true,meta,layers,bytes:game.u,positions:meta.positions});
  }catch{fallbackWorker()}
 }
 function askTile(v,s,n){
  const key=positionKey(s)+':'+n.w;
- const entry=photos.get(key);
+ let entry=photos.get(key);
+ if(!entry&&!s.parent&&crownsReady){
+   entry=openingTile(n.w);rememberTile(key,entry);
+ }
  v.wanted.add(key);
  if(!entry&&!jobs.has(key))jobs.set(key,{ws:s.ws,w:n.w,key});
  return entry;

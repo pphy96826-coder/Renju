@@ -1,0 +1,72 @@
+{
+  "shortcut": {
+    "block": [
+      "I9"
+    ],
+    "before": {
+      "G7": [
+        "I9",
+        "D4"
+      ]
+    },
+    "after": {}
+  },
+  "22": {
+    "full": "NO_WIN",
+    "locked": "UNKNOWN"
+  },
+  "28": {
+    "full": "NO_WIN",
+    "locked": "UNKNOWN"
+  },
+  "upper": {
+    "nodes": 209,
+    "white": 41998,
+    "passes": 209,
+    "immediate": 0,
+    "forced": 5,
+    "double": 203,
+    "full": 1,
+    "implicit": 41790,
+    "d": 9
+  },
+  "trap73": {
+    "final": "+M7",
+    "first": 9,
+    "count": 6
+  },
+  "rollout-test/trap73": {
+    "final": "+M7",
+    "first": 9,
+    "count": 6
+  },
+  "window/normal/trap73": {
+    "final": "+M7",
+    "first": 9,
+    "count": 6
+  },
+  "window/skip/trap73": {
+    "final": "+M9",
+    "first": 9,
+    "count": 6
+  },
+  "window/guard/trap73": {
+    "final": "+M9",
+    "first": 9,
+    "count": 6
+  },
+  "cap73": {
+    "final": "+M7",
+    "first": 7,
+    "count": 12
+  },
+  "window/guard/cap73": {
+    "final": "0",
+    "first": null,
+    "count": 6
+  },
+  "trace": {
+    "ply=2 beta=29991 return=29993 attack=128 defend=98": 18,
+    "ply=2 beta=29993 return=29993 attack=128 defend=98": 132
+  }
+}

@@ -16,8 +16,8 @@ function buildCrown(s,im,weight=s.parent?inheritedWidth(s.parent,s.ws.at(-1)):1)
  for(const t of tree.twigs)if(flow.sprays[t.i])stroke(c,t.sprout,flow.sprays[t.i]*weight,hs(t.h,90,72));
  for(const n of tree.nodes){
    if(!d.ds[n.w])continue;
-   stroke(c,n.path,flow.weights[n.w]*flow.unit*weight,hs(n.h,95,79));
-   const l=9+5*(d.ds[n.w]-d.min)/(d.max-d.min||1),[x,y]=n.p;
+   stroke(c,n.path,flow.weights[n.w]*flow.unit*weight,hs(endHue(d.ds[n.w]),95,79));
+   const l=9+5*strandRank(d.counts[n.w],d),[x,y]=n.p;
    const h=n.h;
    c.fillStyle=hs(h,85,55,.36);c.beginPath();
    for(const a of [-1,-.38,.38,1]){
@@ -27,11 +27,10 @@ function buildCrown(s,im,weight=s.parent?inheritedWidth(s.parent,s.ws.at(-1)):1)
      c.lineTo(...polar(n.p,dir+.35,16));c.closePath();
    }
    c.fill();
-   disk(c,n.p,l*1.18,hs(h,96,58,.7));disk(c,n.p,l*.8,hs(h,98,78));
-   c.fillStyle='white';c.fillRect(x-l*.45,y-l*.64,5,5);
+   stroke(c,[polar(n.p,n.dir+Math.PI,17),n.p,polar(n.p,n.dir,12)],l*.34,hs(endHue(d.ds[n.w]),93,75));
  }
  c.beginPath();c.ellipse(600,818,308,29,0,0,TAU);
  c.strokeStyle='rgba(136,230,255,.55)';c.lineWidth=5;c.stroke();
- disk(c,rootPoint,27,'#aaffee');
+ stroke(c,[[576,810],[624,810]],6,'#aaffee');
  return im;
 }

@@ -21,7 +21,14 @@ function planarArt(v,view){
    if(!jobs.has(key))jobs.set(key,{ws:s.ws,key,hi:true,levels:v.levels});
    if(s.parent){
      const entry=photos.get(positionKey(s.parent)+':'+s.ws.at(-1));
-     if(entry)return entry.bitmap;
+     if(entry&&!entry.rect)return entry.bitmap;
+     if(entry?.rect){
+       if(!entry.small){
+         const im=entry.small=layer(168,137);
+         im.getContext('2d').drawImage(entry.bitmap,...entry.rect,0,0,168,137);
+       }
+       return entry.small;
+     }
    }
    return buildCrown(s,layer(192,157));
  }
@@ -57,8 +64,8 @@ function softwareScene(v,view){
      for(const u of tree.twigs)if(flow.sprays[u.i])stroke(o,u.sprout,flow.sprays[u.i]*v.strokeScale,hs(u.h,77,65,.35));
      for(const n of ns)if(c.visible(...n.p,144)){
        const term=v.d.ds[n.w]===s.q.length+2;
-       stroke(o,term?n.path:n.link,v.flow.unit*v.flow.weights[n.w]*v.strokeScale,hs(n.h,92,73,.66));
-       if(term)jewel(o,n.p,2.75,n.h);
+       stroke(o,term?n.path:n.link,v.flow.unit*v.flow.weights[n.w]*v.strokeScale,hs(endHue(v.d.ds[n.w]),92,73,.66));
+       if(term)stroke(o,n.path.slice(-3),.51,hs(endHue(v.d.ds[n.w]),98,87,.9));
      }
    }
    o.globalAlpha=1;

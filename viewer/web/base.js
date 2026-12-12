@@ -24,6 +24,7 @@ for(const el of document.querySelectorAll('[data-icon]'))el.innerHTML=icon(el.da
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let motion=!reduced.matches,sound=false,soundCtx;
 let game,state,half=false,numbers=false,historyLine=[],stepIndex=0,artView=true;
+let volume,spatial=true,remaining=false;
 let front,live,graph,tree,atlasImage,ready=false,sceneRoot,gameReady=false;
 let hoverBoard=-1,automatic=null,blink=0,lastStamp=0;
 const meta=JSON.parse($('config').textContent);
@@ -32,7 +33,6 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const waitFrame=()=>new Promise(r=>requestAnimationFrame(r));
 function eq(a,b){return a===b||a.q.length===b.q.length&&a.q.every((x,i)=>x===b.q[i])}
 function includesPath(parent,s){return parent.q.length<=s.q.length&&parent.q.every((x,i)=>x===s.q[i])}
-function heatHue(x,d){return d.max===d.min?187:x===d.max?39:174+114*(x-d.min)/(d.max-d.min)}
 let toastHandle;
 function notify(text,delay=2300){
   clearTimeout(toastHandle);$('toast').textContent=text;$('toast').hidden=false;
@@ -116,17 +116,21 @@ function popupInfo(item){
  $('popN').textContent=(data?data[1]+' · ':'')+'第 '+num+' 手';
  $('popRole').textContent=cut?'白方落子':s.term?'黑方成五':'最近落子';
  $('popPair').textContent=movePair(s,cut);
- $('popMaxLabel').textContent=s.term&&!cut?'对局结束':'最长至第 '+s.finish+' 手';
+ $('popMaxLabel').textContent=s.term&&!cut?'对局结束':'原谱最长至第 '+s.finish+' 手';
  $('popMax').textContent=s.term&&!cut?'黑胜':'还可走 '+(s.finish-num)+' 手';
  if(s.parent){
-   const w=s.ws.at(-1);
-   const pct=shares(s.parent)[w]*100;
-   $('popScope').textContent=cut?'黑应 '+cell(s.q.at(-1))+' · '+pct.toFixed(3)+'%':'分流 '+pct.toFixed(3)+'%';
+   $('popScope').textContent=(cut?'黑应 '+cell(s.q.at(-1))+' · ':'')+fineNum.format(terminalCount(boardShape(s)))+' 根';
  }else $('popScope').textContent='224 种白二';
  $('popStory').textContent=data?data[2]:s.term&&!cut?'最后一手合法成五。':cut?'点击后可停在白着，单步查看黑应。':num===1?'黑一固定在棋盘中心 H8。':'下一层有 '+(225-num)+' 个合法白应。';
+ if(item.aggregate){
+   const n=item.parent.q.length;
+   const count=item.leaf?item.amount:countAt(replyShape(item.parent,item.w),n+2,num)[0];
+   $('popStory').textContent='白 '+cell(item.w)+' 这支有 '+fineNum.format(count)+(item.leaf?' 条棋序在本层成五。':' 条棋序经过本层。')+' 这里展示其中一条。';
+ }
  $('popSeq').textContent=lineName(s,cut);drawMini(s,cut);
 }
 function preview(item,x,y,pin=false){
+ pointAtBoard(item);
  const p=$('popup');
  if(!item){dismissTip();return}
  if(!tipItem||!eq(tipItem.s,item.s)||!!tipItem.cut!==!!item.cut||pin!==p.classList.contains('pinned')){
@@ -140,6 +144,7 @@ function preview(item,x,y,pin=false){
  p.style.top=clamp(pin?(innerHeight-h)/2:y-h*.47,9,innerHeight-h-9)+'px';
 }
 function dismissTip(){
+ pointAtBoard(null);
  $('popup').hidden=true;$('popup').classList.remove('pinned');tipItem=null;
 }
 $('popCancel').onclick=dismissTip;

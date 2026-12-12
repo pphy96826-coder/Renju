@@ -1,0 +1,215 @@
+{
+  "rejected": [
+    "wrong board",
+    "too few moves",
+    "invalid digest",
+    "zero limit",
+    "virtual pass as replacement",
+    "illegal prefix",
+    "width eight",
+    "no pass",
+    "claimed unknown",
+    "claimed duplicate",
+    "claimed occupied",
+    "fake terminal",
+    "cyclic graph",
+    "unearned distance",
+    "false endpoint",
+    "occupied Black action",
+    "dropped response",
+    "double three in prefix",
+    "white counterwin",
+    "absolute horizon"
+  ],
+  "groups": 8,
+  "differential": {
+    "rows": 144,
+    "points": 864,
+    "confirmed": 751
+  },
+  "html": "9301d1d47acce45d500619e3029c8462885f2d5b3b31f8fe1a6430f353236af5",
+  "totals": {
+    "covered": 1520,
+    "tested": 1744,
+    "outside": 809,
+    "inside": 711,
+    "template_nodes": 59,
+    "batch_s": 0.03388241800166725,
+    "pointwise_s": 3.9349539160011773
+  },
+  "audit": {
+    "white": 256287935,
+    "nodes": 1200169,
+    "full": 5516
+  },
+  "examples": [
+    {
+      "id": 156875,
+      "p": "70616281718f44",
+      "covered": 183,
+      "tested": 218,
+      "outside": 106,
+      "inside": 77,
+      "template_nodes": 10,
+      "batch_s": 0.004230665999784833,
+      "pointwise_s": 0.6145520000009128,
+      "batch_stats": {
+        "nodes": 876,
+        "represented": 165870,
+        "full": 4
+      },
+      "audit": {
+        "nodes": 159576,
+        "white": 34067280,
+        "full": 732
+      }
+    },
+    {
+      "id": 233507,
+      "p": "70607e7c7f8b80",
+      "covered": 185,
+      "tested": 218,
+      "outside": 106,
+      "inside": 79,
+      "template_nodes": 7,
+      "batch_s": 0.003498249998301617,
+      "pointwise_s": 0.3675922080001328,
+      "batch_stats": {
+        "nodes": 657,
+        "represented": 125627,
+        "full": 3
+      },
+      "audit": {
+        "nodes": 120990,
+        "white": 25850235,
+        "full": 555
+      }
+    },
+    {
+      "id": 267988,
+      "p": "70527e636e7c6f",
+      "covered": 195,
+      "tested": 218,
+      "outside": 100,
+      "inside": 95,
+      "template_nodes": 7,
+      "batch_s": 0.004222584000672214,
+      "pointwise_s": 0.5336381659999461,
+      "batch_stats": {
+        "nodes": 873,
+        "represented": 170659,
+        "full": 4
+      },
+      "audit": {
+        "nodes": 169455,
+        "white": 36177765,
+        "full": 780
+      }
+    },
+    {
+      "id": 278543,
+      "p": "70517f6d805e7e",
+      "covered": 188,
+      "tested": 218,
+      "outside": 102,
+      "inside": 86,
+      "template_nodes": 7,
+      "batch_s": 0.0034148750000895234,
+      "pointwise_s": 0.34967791700000816,
+      "batch_stats": {
+        "nodes": 657,
+        "represented": 123948,
+        "full": 3
+      },
+      "audit": {
+        "nodes": 122952,
+        "white": 26269428,
+        "full": 564
+      }
+    },
+    {
+      "id": 301954,
+      "p": "70408024623f71",
+      "covered": 187,
+      "tested": 218,
+      "outside": 90,
+      "inside": 97,
+      "template_nodes": 7,
+      "batch_s": 0.0065057090014306596,
+      "pointwise_s": 0.5352038339988212,
+      "batch_stats": {
+        "nodes": 873,
+        "represented": 164247,
+        "full": 4
+      },
+      "audit": {
+        "nodes": 162503,
+        "white": 34693549,
+        "full": 748
+      }
+    },
+    {
+      "id": 312797,
+      "p": "7050725f626471",
+      "covered": 196,
+      "tested": 218,
+      "outside": 102,
+      "inside": 94,
+      "template_nodes": 7,
+      "batch_s": 0.004497334000916453,
+      "pointwise_s": 0.48570616700089886,
+      "batch_stats": {
+        "nodes": 873,
+        "represented": 170822,
+        "full": 4
+      },
+      "audit": {
+        "nodes": 170324,
+        "white": 36363292,
+        "full": 784
+      }
+    },
+    {
+      "id": 333266,
+      "p": "70426234806171",
+      "covered": 191,
+      "tested": 218,
+      "outside": 108,
+      "inside": 83,
+      "template_nodes": 7,
+      "batch_s": 0.0033151250008813804,
+      "pointwise_s": 0.40051320800012036,
+      "batch_stats": {
+        "nodes": 657,
+        "represented": 125592,
+        "full": 3
+      },
+      "audit": {
+        "nodes": 124914,
+        "white": 26688621,
+        "full": 573
+      }
+    },
+    {
+      "id": 348024,
+      "p": "70438e427e367f",
+      "covered": 195,
+      "tested": 218,
+      "outside": 95,
+      "inside": 100,
+      "template_nodes": 7,
+      "batch_s": 0.004197874999590567,
+      "pointwise_s": 0.648070416000337,
+      "batch_stats": {
+        "nodes": 873,
+        "represented": 170229,
+        "full": 4
+      },
+      "audit": {
+        "nodes": 169455,
+        "white": 36177765,
+        "full": 780
+      }
+    }
+  ]
+}

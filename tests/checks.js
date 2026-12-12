@@ -60,7 +60,7 @@
    }
    for(let i=1;i<list.length;i++){
      const a=list[i-1],b=list[i];
-     assert(d.ds[a]===d.ds[b]?o.flow.weights[a]===o.flow.weights[b]:o.flow.weights[a]>o.flow.weights[b],'order width');
+     assert(Math.sign(d.counts[a]-d.counts[b])===Math.sign(o.flow.weights[a]-o.flow.weights[b]),'exact terminal-count order');
    }
    near(o.flow.sprays.reduce((a,b)=>a+b,0),254,'root width');
    const w=list[0],n=tree.byW.get(w),u=game.advance(s,w);
@@ -94,17 +94,17 @@
  }
  const [v,cut]=parseLine('H8 G15 I7 I15 G9 H15 F10 E11');
  newPosition(v,cut);
- assert(half&&document.querySelectorAll('.cell.B,.cell.W').length===8,'half turn');
+ assert(half&&document.querySelectorAll('#board .cell.B,#board .cell.W').length===8,'half turn');
  $('redo').click();
  assert(!half&&state.term&&$('endLine').children.length>0,'winning line');
  $('undo').click();assert(!state.term&&stepIndex===6,'undo');$('redo').click();assert(state.term,'redo');
  $('reset').click();
- $('numbers').click();assert(document.querySelectorAll('.cell.score').length===224,'numbers');
- assert(document.querySelector('[data-cell="H9"] i').textContent==='35','end number');
+ $('numbers').click();assert(document.querySelectorAll('#board .cell.score').length===224,'numbers');
+ assert(document.querySelector('#board [data-cell="H9"] i').textContent==='35','end number');
  grid[97].click();assert(half&&stepIndex===1,'white visible');
  await new Promise(resolve=>setTimeout(resolve,90));
  assert(!half&&lineName(state)==='H8 H9 I9','black response');
- assert(document.querySelectorAll('.cell.score').length===222,'next numbers');
+ assert(document.querySelectorAll('#board .cell.score').length===222,'next numbers');
  for(const x of game.distribution(state).xs)assert(grid[x].firstChild.textContent===String(game.distribution(state).ds[x]),'cell number');
  switchTree(false);graph.resize();graph.draw(0);
  assert(graph.lines.length===2&&graph.lines[0].rows.length===224,'graph expansion');

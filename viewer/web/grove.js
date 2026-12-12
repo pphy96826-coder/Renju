@@ -1,6 +1,6 @@
 'use strict';
 // All distances below are in tree coordinates. The world is anchored to the
-// spring at (600,805). Joints are for bundling edges; only beads are positions.
+// spring at (600,805). Joints are for bundling edges; only interactive strand tips are positions.
 const TAU=Math.PI*2;
 const limit=(x,a,b)=>Math.max(a,Math.min(b,x));
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -162,7 +162,7 @@ function model(game,s,positions=null){
       twig.nodes.push(node);nodes.push(node);
     }
   }
-  // Give every gem an individual hit target, preserving the silhouette.
+  // Give every tip an individual hit target, preserving the silhouette.
   if(positions){
     check(positions.length===nodes.length,'几何数据不完整');
     nodes.forEach((n,i)=>{
@@ -213,16 +213,18 @@ function leaf(c,o,a,len,width,h,light,curveSide){
   stroke(c,[o,v,tip],.78,bright);
   stroke(c,[v,l,tip],.62,hs(h+6,92,97,.85*light));
 }
-function jewel(c,p,r,h,hot=1){
-  const [x,y]=p,f=c.createRadialGradient(x-r*.29,y-r*.36,0,x,y,r);
-  f.addColorStop(0,hs(h,99,98));f.addColorStop(.24,hs(h,97,83));f.addColorStop(.43,hs(h,95,65));
-  f.addColorStop(.68,hs(h+6,85,40));f.addColorStop(.82,hs(h-3,85,29));f.addColorStop(1,hs(h,98,78));
-  disk(c,p,r,f);c.strokeStyle=hs(h,96,87,.91);c.lineWidth=.95;c.stroke();
-  c.beginPath();c.arc(x,y,r*.78,Math.PI*.95,Math.PI*1.65);c.strokeStyle='rgba(247,255,255,.92)';c.lineWidth=r*.095;c.stroke();
-  c.beginPath();c.arc(x,y,r*.83,.14,1.38);c.strokeStyle=hs(h,93,86,.86);c.lineWidth=r*.12;c.stroke();
-  disk(c,[x-r*.31,y-r*.42],r*.21,'#f9ffff');
-  disk(c,[x+r*.47,y+r*.39],r*.124,hs(h+23,95,84,.9));
-  if(hot>1)radiance(c,p,r*2.25,h,.45);
+// Optical caustics along each endpoint, drawn in local tangent space.
+// The coloured spline underneath this accent carries the measured width.
+function tuft(c,h){
+ c.save();c.lineCap='butt';
+ for(const i of [-1,0,1]){
+   const b=i===0;
+   const ps=cubic([-19,0],[-8,i*.5],[-1,i*4],[b?11:7,i*4.8],10);
+   stroke(c,ps,b?5.8:3.4,hs(h,88,43,.48));
+   stroke(c,ps,b?3.4:1.45,hs(h,96,72,.97));
+   if(b)stroke(c,ps,.91,hs(h,99,93,.95));
+ }
+ c.restore();
 }
 function flare(c,[x,y],r,h){
   radiance(c,[x,y],r*1.65,h,.9);
@@ -243,7 +245,7 @@ function drawSpray(c,n){
     leaf(c,o,a,l,l*(.134+rand()*.125),hue,.4+rand()*.58,(rand()-.5)*.87);
     if(rand()<.36){
       const r=polar(o,a+.19,5+rand()*38);
-      disk(c,r,rand()*1.9+.45,hs(hue,98,82,.93));
+      stroke(c,[r,polar(r,a,rand()*3.8+2)],.92,hs(hue,98,82,.93));
     }
   }
 }
@@ -255,7 +257,7 @@ function boughArt(c,j,tree){
   for(const twig of tree.twigs)if(twig.j===j){
     const {sprout,h:color}=twig;
     rand();
-    // Smaller lateral twigs, set back from the bright interactive jewels.
+    // Smaller lateral twigs, set back from the coloured filament ends.
     for(let k=0;k<9;k++){
       const x=pointAlong(sprout,.14+rand()*.81),a=angle(x,twig.hinge)+(rand()-.5)*2.65;
       const y=polar(x,a,30+rand()*67);

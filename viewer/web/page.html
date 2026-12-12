@@ -56,22 +56,33 @@
     <div class="heroBottom">
       <a href="#play" class="scrollTo"><span data-icon="down"></span>进入棋局</a>
       <div class="gesture"><span data-icon="cursor"></span><span class="mouse">悬停看谱　·　点击落子　·　滚轮缩放</span><span class="touch">轻点预览　·　双指缩放</span></div>
-      <div class="zoomGroup" id="heroZoom"></div>
+      <div class="tourTools">
+        <button class="capsule" id="bloom"><span data-icon="layers"></span>展开分支</button>
+        <div class="zoomGroup" id="heroZoom"></div>
+      </div>
     </div>
   </div>
 </section>
 <section id="play" class="play wrap">
   <div class="desk">
-    <article class="puck boardPanel">
+    <article class="puck boardPanel" id="match">
       <div class="topline">
-        <div class="turn"><i id="sideStone" class="pearl"></i><h2 id="turn">轮到白方</h2><span id="ply">第 2 手</span></div>
-        <button id="numbers" class="capsule" aria-pressed="false" title="在每个空点显示最长手数"><span data-icon="grid"></span>最长手数<i class="toggle"></i></button>
+        <div class="turn"><i id="sideStone" class="pearl"></i><h2 id="turn">白方选点</h2><span id="ply">第 2 手</span></div>
+        <div class="countTools">
+          <button id="remaining" title="切换终局总手数和剩余手数" aria-pressed="false" hidden>看剩余</button>
+          <button id="numbers" class="capsule" aria-pressed="false" title="按原谱应对，白方最多能拖到第几手"><span data-icon="grid"></span><span id="numberText">原谱最长</span><i class="toggle"></i></button>
+        </div>
       </div>
       <div class="surface">
         <div class="board" id="board" aria-label="十五路连珠棋盘，白方点击空点落子，方向键移动，回车落子"></div>
         <svg id="endLine" viewBox="0 0 16 16" aria-hidden="true"></svg>
       </div>
       <div class="readout" aria-live="polite"><span id="notice">点击空点落白子，黑方自动应对</span><span id="deadline"></span></div>
+      <div class="lensData" hidden id="lensData">
+        <div><b id="pickerTitle">白 2</b><span id="pickerInfo">224 个落点</span></div>
+        <div class="fanMeter" id="fanMeter" aria-hidden="true"></div>
+        <div><span id="pickerPrompt">选择一手后，黑方自动应对</span><span id="pickerCount"></span></div>
+      </div>
       <div class="boardTools">
         <button id="undo" aria-label="悔棋" title="悔棋，方向键左"><span data-icon="undo"></span>悔棋</button>
         <button id="redo" aria-label="前进" title="前进，方向键右"><span data-icon="redo"></span>前进</button>
@@ -82,17 +93,38 @@
     <article class="puck treePanel" id="panel">
       <div class="topline">
         <div class="treeTitle"><span data-icon="tree"></span><h2>必胜树</h2></div>
-        <div class="seg" role="group" aria-label="树形模式"><button id="artMode" aria-pressed="true">琉璃树</button><button id="graphMode" aria-pressed="false">逐手结构</button></div>
+        <div class="seg" role="group" aria-label="树形模式"><button id="volumeMode" aria-pressed="true">立体树</button><button id="artMode" aria-pressed="false">琉璃树</button><button id="graphMode" aria-pressed="false">逐手图</button></div>
         <button class="round" data-icon="expand" id="expand" title="放大树视图" aria-label="切换树视图大小"></button>
       </div>
-      <div class="treeline"><span id="treePos"></span><span id="branchInfo"></span><button id="locate" title="定位当前局面"><span data-icon="locate"></span>定位</button></div>
-      <div class="stage liveStage" tabindex="0" id="live" aria-label="联动必胜树，可缩放和拖动，点击节点查看该局面">
+      <div class="treeline"><span id="treePos"></span><span id="branchInfo"></span><span id="lineRead" title="从这个局面到合法成五的完整棋序数，每条等粗。"></span><button id="locate" title="定位当前局面"><span data-icon="locate"></span>定位</button></div>
+      <div class="volumeTools" id="volumeTools">
+        <div class="seg angles" role="group" aria-label="立体树视角">
+          <button id="overhead" aria-pressed="false" title="按棋盘坐标排列全部应点">俯视</button>
+          <button id="oblique" aria-pressed="true" title="同时看见树枝与棋盘截面，拖动旋转，按住 Shift 拖动平移">3D</button>
+          <button id="sideways" aria-pressed="false" title="按真实手数对齐，查看各分支的长度">侧视</button>
+        </div>
+        <div class="slice"><select id="rowCut" aria-label="按棋盘行筛选白应"><option value="-1">全部行</option></select></div>
+        <div class="strandKey" id="strandKey" aria-label="按成五手数着色，从第 9 手到第 35 手，每格相差两手"></div>
+      </div>
+      <div class="stage volStage" tabindex="0" id="volume" aria-label="三维必胜树。横纵坐标对应棋盘，每落一手上一层，下方 H8 为第一层，最高为第 35 手。单击固定，双击进入下一层。拖动旋转，按住 Shift 拖动平移。">
+        <canvas class="planes"></canvas><canvas class="structure"></canvas><canvas class="liquid"></canvas><canvas class="fibreGL" hidden></canvas><canvas class="glints"></canvas>
+        <div class="branchAction" id="branchAction" hidden>
+          <button id="branchGo"><span id="branchName"></span><b>进入下一层</b><span data-icon="arrow"></span></button>
+          <button id="branchClear" aria-label="取消选点" title="取消选点" data-icon="close"></button>
+        </div>
+        <button class="pathChip" hidden id="upLayer" title="回到上一级"></button>
+      </div>
+      <div hidden class="stage liveStage" tabindex="0" id="live" aria-label="联动必胜树，可缩放和拖动，点击节点查看该局面">
         <canvas class="world"></canvas><canvas class="glass"></canvas>
       </div>
       <div class="stage graphStage" id="graph" tabindex="0" hidden aria-label="逐手树，白方分支及黑方固定应着"><canvas class="canvasGraph"></canvas></div>
       <div class="footbar">
         <button class="capsule" id="overview"><span data-icon="layers"></span>全树</button>
         <span id="key"><b></b> 当前局面</span>
+        <button class="capsule" id="liveBloom" hidden><span data-icon="layers"></span>展开分支</button>
+        <button class="capsule" id="sameScale" aria-pressed="false" title="让展开的一格与棋盘上的棋子等大">棋子等大</button>
+        <span class="vHint" id="heightKey">一手一层</span>
+        <button class="capsule" id="dragMode"  aria-pressed="false" title="拖动旋转，Shift、右键或双指平移，滚轮或捏合缩放"><span data-icon="locate"></span>旋转</button>
         <div class="zoomGroup" id="liveZoom"></div>
       </div>
     </article>
@@ -103,12 +135,25 @@
     <button class="round" id="copy" data-icon="copy" title="复制完整棋序" aria-label="复制完整棋序"></button>
     <button class="capsule" id="import"><span data-icon="enter"></span>导入棋谱</button>
   </div>
+  <div class="inspect puck" id="inspect">
+    <div class="reviewLine">
+      <span data-icon="split"></span>
+      <div><strong>短杀复查</strong><p id="reviewNote">原谱记录固定黑着的最长对局。再试连续冲四，查看能否更早取胜。</p></div>
+      <button id="runReview" class="capsule">复查本局</button>
+    </div>
+    <div id="reviewList" hidden></div>
+    <div id="variation" hidden>
+      <div class="altHead"><span id="altLabel"></span><button id="watch" class="capsule"><span data-icon="play"></span>对照演示</button></div>
+      <div class="altPath" id="altPath"></div>
+    </div>
+  </div>
 </section>
 <section id="proof" class="proof wrap">
   <div>
     <div class="eyebrow"><i></i>H8 <span>/</span> 计算机辅助证明</div>
     <h2>每一条白应，<br>都有据可查。</h2>
     <p>黑一固定 H8，双方不交换、不停着。白方可以落在任意空点。黑方恰五优先，禁长连、四四、三三。这里的 35 手包含双方落子，是已验证的上界，最短必胜手数仍未知。</p>
+    <button class="caseLink" id="caseStudy">看一个例子 · 白 18 下 O10，黑棋能早赢四手<span data-icon="arrow"></span></button>
     <div class="proofLinks">
       <a class="launch" id="download" href="Play-v81.html" download="Play-v81.html"><span data-icon="download"></span>下载离线版</a>
       <a class="capsule" href="https://github.com/pphy96826-coder/Renju/tree/main/proof" target="_blank" rel="noopener">复验证书<span data-icon="upRight"></span></a>
@@ -132,14 +177,26 @@
   <div class="popBtns" hidden><button id="popCancel">关闭</button><button id="popGo" class="capsule">进入此局</button></div>
 </div>
 <div id="toast" role="status" hidden></div>
+<dialog id="duel" class="puck">
+  <div class="dialogHead"><h2>原谱与短杀</h2><button class="round" id="exitDuel" data-icon="close" aria-label="关闭对照"></button></div>
+  <p id="duelCaption"></p>
+  <div class="duo"><article><h3 id="origTitle"></h3><canvas id="origBoard" width="544" height="544"></canvas><p id="origLabel"></p></article>
+  <article><h3 id="altTitle"></h3><canvas id="altBoard" width="544" height="544"></canvas><p id="altMove"></p></article></div>
+  <div class="duelTools"><button id="backPair" class="round" data-icon="undo" aria-label="上一手"></button><button id="advancePair" class="round" data-icon="redo" aria-label="下一手"></button><input type="range" aria-label="演示手数" min="0" max="1" id="duelSlider"><button id="animatePair" class="capsule">播放</button></div>
+  <p>两边都选能拖得最久的白应。分支不同，白棋也可能不同。关闭后回到原局。</p>
+</dialog>
 <dialog id="modal" class="puck">
   <div class="dialogHead"><h2 id="modalTitle">使用说明</h2><button id="dismiss" class="round" data-icon="close" aria-label="关闭"></button></div>
   <div id="tips">
     <h3>如何读树</h3>
-    <p>封面的根是黑一 H8。每颗彩珠都对应一手白棋及其黑应。开局的 224 个点按 35 个对称代表聚成枝簇，枝干只表示归组。放大到 3 倍以上可看到下一层的真实应点。单击彩珠，就能继续展开它的后续。</p>
-    <p>「逐手结构」将白着和黑着分开画。每个分叉都来自当前盘面的合法白应，黑方只选一着。点白节点停在黑应之前，点黑节点直接回到该局面。点右侧加号单独展开或收起一个子树。</p>
+    <p>封面的根是黑一 H8。每束末梢都对应一手白棋及其黑应。开局的 224 个点按 35 个对称代表聚成枝簇，枝干只表示归组。放大到 3 倍以上可看到下一层的真实应点。单击线束末梢，就能继续展开它的后续。</p>
+    <p>立体树从天元 H8 长出。每层对应一手，白着分叉，黑着按谱应对。单击树上一束，再点「进入下一层」即可落子。若有遮挡，切到「俯视」，按棋盘坐标选择。鼠标移到左侧棋盘空点上，也会显示对应线束和黑应。选定一手后，刚选中的一枝会以同样的结构展开。要换别的分支，请先悔棋。俯视图显示准确的棋盘坐标，侧视图按手数对齐。第一圈的四个正交点是花月，四个斜角是浦月。</p>
+    <p>每条下到黑方合法成五的棋序计作一根等粗的线。各点平时均匀排开，选中后，只有当前白着所在层收紧。小窗的截面积占比等于该点棋序数占本层总数的比例。再往上，各束回到原来的排列。每束按真实终局手数分色，青绿最短，金色最长。移到色标可查看各手数的根数。屏幕会按缩放级别合并细线，根数始终按完整棋谱计算。</p>
+    <p>拖动树身旋转，Shift 拖动或右键拖动平移，滚轮缩放。按住 Alt 滚动调整层间距。触屏可单指旋转、双指平移或捏合缩放。也可以双击同一束，或固定预览后按回车。黑方会自动应答。点击空白处或按 Esc 可以取消预览。侧边棋盘只接受下一手。点击「全树」可回看整棵树，「定位」回到当前实战分支。</p>
+    <p>「逐手图」将白着和黑着分开画。每个分叉都来自当前盘面的合法白应，黑方只选一着。点白节点停在黑应之前，点黑节点直接回到该局面。点右侧加号单独展开或收起一个子树。</p>
     <h3>最长手数</h3>
-    <p>格中数字代表白方下在该点后，继续尽量拖长时，按这套黑棋策略最晚获胜的总手数，含双方已下的棋子。选择「最长线演示」可自动走完一条。点棋序随时回看，另走一步可从此处分支。</p>
+    <p>「原谱最长」打开时，格中数字代表白方下在该点后，继续尽量拖长时，按这套黑棋策略最晚获胜的总手数，含双方已下的棋子。选择「最长线演示」可自动走完一条。点棋序随时回看，另走一步可从此处分支。</p>
+    <p>例子里已下 17 手，白棋选 O10 后，黑按原谱应 K12 最长到第 31 手，从当前起还可走 14 手。短杀复查另试连续冲四。若黑改下 E11，可以最迟在第 27 手取胜。两者都是上界，最短强制胜手数仍未知。短杀复查不改变原谱和对弈记录。</p>
     <h3>操作</h3>
     <p>悬停看谱，拖动平移，滚轮或双指缩放。触屏轻点树节点后可以确认进入。可用左右方向键回看回合。在棋盘中使用方向键选择交点，按回车落子。按 Esc 可关闭浮窗或退出放大。</p>
     <p class="sub">本页通过预计算的策略查表，完整的证书复验需运行仓库中的 verify.sh。花月与浦月名称参照中国五子棋竞赛规则附录一。</p>
@@ -154,6 +211,7 @@
 <noscript>请启用 JavaScript 后重新打开，才能使用互动棋盘。</noscript>
 <script type="application/json" id="atlas">@@ATLAS@@</script>
 <script type="application/json" id="config">@@META@@</script>
+<script id="shortWorker" type="text/plain">@@SHORT@@</script>
 <script id="worker" type="text/plain">@@WORKER@@</script>
 <script>@@SCRIPTS@@</script>
 @@BINARY@@

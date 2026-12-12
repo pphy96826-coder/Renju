@@ -1,19 +1,30 @@
+function currentView(){return spatial?volume:artView?live:graph}
 function switchTree(art){
+ volume.directory.close();spatial=art==='volume';art=art===true;
+ $('volume').hidden=$('volumeTools').hidden=$('lensData').hidden=$('dragMode').hidden=!spatial;
+ $('liveBloom').hidden=!art;
+ $('overview').hidden=false;
+ $('heightKey').hidden=!spatial;
+ $('sameScale').hidden=!spatial||!volume.directory.enabled()||volume.pose==='sideways';
+ $('key').hidden=spatial||art;
+ $('panel').classList.toggle('inSpace',spatial);
+ btnState($('volumeMode'),spatial);
  artView=art;
- $('live').hidden=!art;$('graph').hidden=art;
- btnState($('artMode'),art);btnState($('graphMode'),!art);
- const v=art?live:graph;
- v.resize();v.locate();invalidate(v);
+ $('live').hidden=!art;$('graph').hidden=art||spatial;
+ btnState($('artMode'),art);btnState($('graphMode'),!art&&!spatial);
+ dismissTip();
+ const v=currentView();
+ volume.directory.setMode();v.resize();v.locate();invalidate(v);
 }
 function goToGame(mode){
- if(mode)switchTree(mode==='art');
+ if(mode)switchTree(mode==='volume'?'volume':mode==='art');
  $('play').scrollIntoView({behavior:motion?'smooth':'instant',block:'start'});
 }
 function expandPanel(){
  const big=$('panel').classList.toggle('bigger');
  $('expand').innerHTML=icon(big?'close':'expand');
  $('expand').title=big?'退出放大':'放大树视图';
- btnState($('expand'),big);
+ btnState($('expand'),big);volume.directory.attach();
  requestRedraw();
 }
 function bindPage(){
@@ -33,7 +44,9 @@ function bindPage(){
    const r=$('modal').getBoundingClientRect();
    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('modal').close();
  }};
- $('start').onclick=()=>goToGame('art');
+ $('start').onclick=()=>goToGame('volume');
+ $('bloom').onclick=()=>front.bloom();
+ $('liveBloom').onclick=()=>live.bloom();
  $('explore').onclick=()=>goToGame('graph');
  for(const b of document.querySelectorAll('[data-open]')){
    const p=parseMove(b.dataset.open);
@@ -46,18 +59,21 @@ function bindPage(){
    };
    b.onpointerleave=()=>{dismissTip();if(front){front.focus=null;invalidate(front)}};
  }
+ $('volumeMode').onclick=()=>switchTree('volume');
  $('artMode').onclick=()=>switchTree(true);$('graphMode').onclick=()=>switchTree(false);
- $('locate').onclick=()=>(artView?live:graph).locate();
- $('overview').onclick=()=>(artView?live:graph).fit();
+ $('locate').onclick=()=>currentView().locate();
+ $('overview').onclick=()=>currentView().fit();
  $('expand').onclick=expandPanel;
  document.addEventListener('keydown',e=>{
-   if(!ready||$('modal').open||e.ctrlKey||e.metaKey||e.altKey)return;
+   if(!ready||$('modal').open||$('duel').open||e.target.tagName==='SELECT'||e.ctrlKey||e.metaKey||e.altKey)return;
    if(e.key==='Escape'){
-     if(tipItem)dismissTip();
+     if(volume.directory.ply)volume.directory.close();
+     else if(tipItem)dismissTip();
      else if($('panel').classList.contains('bigger'))expandPanel();
      else stopDemo();
      return;
    }
+   if(e.target.type==='range'||e.target.tagName==='TEXTAREA')return;
    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
      e.preventDefault();$(e.key==='ArrowLeft'?'undo':'redo').click();
    }
@@ -76,7 +92,7 @@ function bindPage(){
  addEventListener('resize',()=>{clearTimeout(resizeId);resizeId=setTimeout(()=>{onScroll();starfield();for(const v of views)v.resize()},120)});
  onScroll();
 }
-const disabledAtStart=[...controls,...['artMode','graphMode','locate','overview','expand','numbers','copy','import','undo','redo','demo','reset'].map($)];
+const disabledAtStart=[...controls,...['volumeMode','remaining','bloom','liveBloom','runReview','caseStudy','artMode','graphMode','locate','overview','expand','numbers','copy','import','undo','redo','demo','reset'].map($)];
 async function strategyBytes(offline){
  let buf;
  if(offline)buf=cacheBytes('book');
@@ -103,22 +119,29 @@ async function initialise(){
  atlasImage.src=single?'data:image/webp;base64,'+$('texture').textContent.trim():'canopy.webp';
  const imageReady=atlasImage.decode();
  const load=strategyBytes(single);
+ openingCrowns.src=single?'data:image/webp;base64,'+$('initialCrowns').textContent.trim():'crown.webp';
+ const firstLayer=openingCrowns.decode().then(()=>{
+   if(openingCrowns.naturalWidth===2688&&openingCrowns.naturalHeight===1918)crownsReady=true;
+ }).catch(()=>{console.warn('开局图集无法读取，改为按需生成。')});
  const drawStars=()=>{if(!document.hidden)starfield()};
  if(window.requestIdleCallback)requestIdleCallback(drawStars,{timeout:2200});else setTimeout(drawStars,600);
- const [,raw]=await Promise.all([imageReady,load]);
+ const [,raw,,index]=await Promise.all([imageReady,load,firstLayer,layerData(single)]);layers=index;
  game=new Strategy(meta,raw);
  state=game.root;historyLine=[state];
  setSceneTree();
  stampGrid();bindBoard();
- zoomBar('heroZoom',()=>front);zoomBar('liveZoom',()=>artView?live:graph);
+ zoomBar('heroZoom',()=>front);zoomBar('liveZoom',currentView);
  front=new Fractal('hero','heroZoom');live=new Fractal('live','liveZoom');
- graph=new ExactGraph();
+ graph=new ExactGraph();volume=new DepthView();bindReview();
  for(const b of disabledAtStart)b.disabled=false;
- ready=true;renderBoard();
+ ready=true;switchTree('volume');renderBoard();
  if(!front.showing&&$('hero').getBoundingClientRect().bottom<0)$('waiting').hidden=true;
  if(window.requestIdleCallback)requestIdleCallback(()=>{if(window.Worker)startTiles()},{timeout:1250});
- const s=new URLSearchParams(location.search).get('moves');
- if(s)try{const [g,cut]=parseLine(s);newPosition(g,cut);goToGame()}catch(e){notify(e.message)}
+ const params=new URLSearchParams(location.search);
+ const s=params.get('moves');
+ if(!s&&params.get('case')==='o10')loadCase();
+ if(s)try{const [g,cut]=parseLine(s);numbers=params.has('counts');newPosition(g,cut);goToGame(params.get('view')||'volume');
+   if(params.has('review')&&!cut&&!g.term)startReview();}catch(e){notify(e.message)}
  requestRedraw();
 }
 document.addEventListener('DOMContentLoaded',()=>{

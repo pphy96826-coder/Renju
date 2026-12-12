@@ -1,0 +1,106 @@
+<!doctype html><html lang="zh"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>连珠研究 · E11 全白应证明树</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3eb;color:#1f3a32;font:15px/1.55 system-ui,"PingFang SC",sans-serif}main{max-width:1160px;margin:auto;padding:20px 26px}header,.line,.tools,.nav{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header,.line{justify-content:space-between}header{padding-bottom:12px;border-bottom:1px solid #c9d2c7;color:#48695e;font-size:14px}a{color:#1a5447}h1,h2{font-family:Georgia,"Songti SC",serif;margin:0}h1{font-size:30px}h2{font-size:20px}.head{margin:18px 0 14px}.chip{display:inline-flex;align-items:center;gap:7px;background:#dfeadc;color:#165443;padding:5px 11px;border-radius:9px;font-weight:600}.chip:before{content:'';width:8px;height:8px;border-radius:50%;background:#327860}.metrics{display:grid;grid-template-columns:repeat(4,1fr);background:#195446;color:#ecf5ec;border-radius:14px;padding:15px 0}.metrics div{padding:0 18px;border-left:1px solid #ffffff35}.metrics div:first-child{border:0}.metrics b{font-size:22px;line-height:1.3;font-weight:600;display:block;font-variant-numeric:tabular-nums}.metrics span{font-size:13px;color:#d4e4dc}.split{display:grid;grid-template-columns:1.1fr 1fr;gap:16px;margin:15px 0}.box{padding:16px 18px;min-width:0;border-radius:15px;border:1px solid #d0dbcf;background:#fffef9}
+small,footer,.muted{font-size:13px;color:#566f66}button,select,input{font:inherit;background:#fffef9;color:inherit;border:1px solid #c9d6ca;border-radius:8px;padding:7px 12px;max-width:100%}button,select{cursor:pointer}button:hover,button.primary{background:#195446;border-color:#195446;color:#fff}button:disabled{pointer-events:none;opacity:.4}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #da941a}
+#board{margin:10px 0;touch-action:manipulation}#board svg{display:block;width:100%}#board g[data-w]{cursor:pointer}#board g[data-w]:hover circle{fill:#fffcf1;stroke:#a73b19;stroke-width:1.8}#board text{pointer-events:none;user-select:none}#cue{padding:9px 12px;background:#edf2e8;border-radius:9px;margin:10px 0;color:#234c40}.tools{margin:8px 0}.tools input{min-width:10ch;flex:1;width:40%}.tools select{min-width:9ch}.tools input,.tools select{font-size:14px}.scroll{height:270px;overflow:auto;border-block:1px solid #d8dfd5;padding:9px 1px}.cards{display:grid;grid-template-columns:1fr 1fr;gap:7px}.cards button{text-align:left;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:4px}.cards b{font-weight:600}.cards small{font-variant-numeric:tabular-nums}.cards button:hover small{color:white}.cards button:first-child{border-color:#58896c}.cards button[data-late="yes"]{background:#f9ecd3;border-color:#ead1a7;color:#724419}.cards button[data-late="yes"]:hover{background:#724419;color:#fff}.cards button[data-late="yes"]:hover small{color:#fff}.section{margin:12px 0 5px}.trail{display:flex;gap:5px;flex-wrap:wrap;max-height:153px;overflow:auto;margin:6px 0}.trail button,.trail span{padding:4px 8px;border:1px solid #cad6ca;border-radius:7px;font:14px ui-monospace,monospace}.trail .black{background:#253e37;color:#fff;border-color:#253e37}.trail .white{background:#fffdf3;color:#284336}.trail button:hover{border-color:#b76224}.trail em{font:11px system-ui;opacity:.72;margin-right:4px}#msg{color:#9d3d1c;font-size:14px}footer{margin:10px 0}#done{background:#e7efe3;text-align:center;padding:35px 15px;border-radius:10px;margin-top:12px}#done b{font:600 22px Georgia,"Songti SC",serif}.nav{justify-content:space-between}.nav button{font-size:14px;padding:7px 10px}[hidden]{display:none!important}
+@media(max-width:830px){.split{grid-template-columns:1fr}main{padding:12px}.box{padding:12px}h1{font-size:23px}.head{margin:10px 0}.metrics{padding:10px 0}.metrics div{padding:0 8px}.metrics b{font-size:17px}.metrics span{font-size:11px}header{font-size:12px}.chip{font-size:13px}.nav{gap:4px}.nav button{font-size:13px;padding:7px}.cards button{font-size:14px}.scroll{height:237px}}
+</style><main>
+<header><b>连珠研究　 /　 H8　 /　 v76</b><div><a href="Lines-v76.csv" download>222 条棋谱</a>　<a href="Renju-v76.md">复验报告</a></div></header>
+<div class="line head"><h1>H8 · E11 · I7　全白应证明树</h1><div class="chip">两套裁判复验通过</div></div>
+<div class="metrics"><div><b>222 / 222</b><span>白四实际落点</span></div><div><b>31 手</b><span>本策略最晚成五</span></div><div><b>54 / 54</b><span>原缺口父盘闭合</span></div><div><b>0</b><span>E11 待证白应</span></div></div>
+<div id="loading">正在读取本地证书…</div>
+<div class="split" hidden id="content">
+<section class="box">
+<div class="line"><h2 id="title"></h2><span class="muted" id="depth"></span></div>
+<div id="board"></div><div class="nav"><button id="back">← 上一步</button><button id="reset">回到白四</button><button id="long">看 31 手示例</button><button id="next" class="primary">最长应手 →</button></div>
+</section>
+<section class="box">
+<div class="line"><h2 id="phase">选择白应</h2><small id="count"></small></div>
+<div id="cue"></div>
+<div id="moves">
+<div class="tools"><input id="filter" aria-label="白方坐标" placeholder="输入白棋坐标，如 E14" maxlength="3"><select id="sort" aria-label="排序"><option value="long">最长优先</option><option value="short">最短优先</option><option value="cell">按坐标</option></select></div>
+<div class="scroll" id="scroll"><div id="cards" class="cards"></div><span id="msg"></span></div>
+<small>右侧手数指按证书继续行棋，最晚在全局第几手成五。</small></div>
+<div id="done" hidden><b id="end"></b><p>棋盘上金色连线标出黑棋恰好五连。</p><button id="again">换个白应</button></div>
+<div class="section line"><h2>实际棋序</h2><small>点选棋子可回到该轮</small></div>
+<div id="path" class="trail"></div>
+</section></div>
+<footer>规则为 15 路黑有禁手，黑方落子遵守项目生成区，白方可走全盘任何空点。白方停手只用于短杀附加检查。黑棋有必胜策略的结论适用于 H8 → E11 → I7，其他白二开局仍待证明。31 手是该策略上界，未证明最短。</footer>
+</main>
+<script>
+const $=s=>document.getElementById(s), cell=x=>'ABCDEFGHIJKLMNO'[x%15]+(15-Math.floor(x/15)),N=225;
+let R,root,example,path,ids,choices,won;
+const idAt=(r,w)=>{for(let i=r[2]===-3?4:3;i<r.length;i+=2)if(r[i]===w)return r[i+1];if(r[2]===-3)return r[3];throw Error('未找到白应 '+cell(w))};
+function winning(p,m){
+ let B=new Set(p.filter((_,i)=>i%2===0));B.add(m);
+ for(const [dx,dy] of [[1,0],[0,1],[1,1],[1,-1]]){
+  let ends=[m,m],n=1;for(let z=0;z<2;z++){let s=2*z-1,x=m%15,y=Math.floor(m/15);while(true){x+=s*dx;y+=s*dy;if(x<0||y<0||x>=15||y>=15||!B.has(x+15*y))break;n++;ends[z]=x+15*y}}
+  if(n===5)return ends
+ }return null
+}
+function replies(p,r){
+ let f=r[2],empty=Array.from({length:N},(_,i)=>i).filter(i=>!p.includes(i));
+ if(f===-2)return [];
+ let ends=f===-1?empty.filter(b=>winning(p,b)):[];
+ if(f===-1&&ends.length<2)throw Error('成五点缺失');
+ return empty.map(w=>{
+ let id=-1,b,depth=1;
+ if(f===-1)b=ends.find(m=>m!==w);
+ else if(f>=0&&w!==f)b=f;
+ else {id=f>=0?r[3]:idAt(r,w); b=R[id][0];depth=R[id][1]}
+ if(p.includes(b)||b===w||b==null)throw Error('非法黑着 '+b);
+ return {w,b,id,last:p.length+1+depth}
+ }).sort((a,b)=>b.last-a.last||a.w-b.w)
+}
+function play(w,render=true){
+ let v=choices.find(x=>x.w===w);if(!v)throw Error('该点不可下');
+ path.push(w,v.b);ids.push(v.id);compute();if(render){$('filter').value='';show()}
+}
+function compute(){
+ let id=ids.at(-1);won=id<0||R[id][2]===-2;
+ if(won&&!winning(path,path.at(-1)))throw Error('终局核验失败');
+ choices=won?[]:replies(path,R[id])
+}
+function start(){path=[112,64,128];ids=[root];compute();$('filter').value='';show()}
+function jump(k){path.length=k*2+3;ids.length=k+1;compute();$('filter').value='';show()}
+function draw(){
+ let x=i=>40+31*(i%15),y=i=>40+31*Math.floor(i/15),s='<svg role="img" aria-label="十五路连珠棋盘" viewBox="0 0 506 506"><rect width="506" height="506" rx="12" fill="#f0d5a6"/>';
+ for(let i=0;i<15;i++){let a=40+31*i;s+='<path d="M40 '+a+'H474 M'+a+' 40V474" stroke="#936f43" stroke-width=".9"/><g text-anchor="middle" font-size="13" fill="#674925"><text x="'+a+'" y="23">'+cell(i)[0]+'</text><text x="18" y="'+(a+5)+'">'+(15-i)+'</text></g>'}
+ for(let b of [48,56,112,168,176])s+='<circle cx="'+x(b)+'" cy="'+y(b)+'" r="3" fill="#745432"/>';
+ for(let v of choices){let b=v.w,mark=path.length===3?v.last===31:v===choices[0]&&v.last>path.length+2;s+='<g data-w="'+b+'"><title>白 '+cell(b)+' → 黑 '+cell(v.b)+' · '+v.last+' 手</title><rect x="'+(x(b)-15)+'" y="'+(y(b)-15)+'" width="30" height="30" fill="transparent"/><circle cx="'+x(b)+'" cy="'+y(b)+'" r="'+(mark?6:11)+'" fill="'+(mark?'#b55520':'transparent')+'" stroke="'+(mark?'#fff7ea':'none')+'" stroke-width="1.8"/></g>'}
+ path.forEach((b,j)=>{let last=j===path.length-1;s+='<circle cx="'+x(b)+'" cy="'+y(b)+'" r="13.7" stroke="'+(last?'#efffeb':'#5e472b')+'" stroke-width="'+(last?2:1)+'" fill="'+(j%2?'#fffdf4':last?'#115846':'#252823')+'"/><text x="'+x(b)+'" y="'+(y(b)+4)+'" text-anchor="middle" font-size="12" fill="'+(j%2?'#232823':'white')+'">'+(j+1)+'</text>'});
+ if(won){let [a,b]=winning(path,path.at(-1));s+='<path d="M'+x(a)+' '+y(a)+' L'+x(b)+' '+y(b)+'" stroke="#ffd56c" stroke-width="4" stroke-linecap="round" opacity=".82"/>'}
+ $('board').innerHTML=s+'</svg>'
+}
+function cards(){
+ let q=$('filter').value.trim().toUpperCase(),sort=$('sort').value;
+ let list=choices.filter(v=>cell(v.w).startsWith(q));
+ if(sort==='cell')list.sort((a,b)=>a.w-b.w);
+ if(sort==='short')list.sort((a,b)=>a.last-b.last||a.w-b.w);
+ $('count').textContent=won?'已结束':(q?list.length+' / ':'')+choices.length+' 个可走点';
+ $('cards').innerHTML=list.map(v=>'<button data-w="'+v.w+'" data-late="'+(v.last===31&&path.length===3?'yes':'no')+'"><b>'+cell(v.w)+' → '+cell(v.b)+'</b><small>'+v.last+' 手</small></button>').join('');
+ $('msg').textContent=list.length||won?'':'该坐标已占用或不存在。';$('scroll').scrollTop=0
+}
+function show(){
+ $('title').textContent='黑 '+path.length+'　'+cell(path.at(-1));$('depth').textContent=won?'黑棋成五':'最晚第 '+choices[0].last+' 手成五';
+ $('phase').textContent=won?'本局结束':'白 '+(path.length+1)+' → 黑 '+(path.length+2);$('back').disabled=path.length===3;$('next').disabled=won;
+ $('done').hidden=!won;$('moves').hidden=won;$('end').textContent='黑 '+path.length+'　'+cell(path.at(-1))+' 成五';
+ let r=R[ids.at(-1)],f=won?-2:r[2];
+ $('cue').textContent=won?'已沿证书走完这一条白应路线。':path.length===3?'点击任意空点走白四，黑棋自动应对。橙点标出可走到第 31 手的四个白应。':f>=0?'黑棋冲四。白若不挡 '+cell(f)+'，黑下一手在这里成五。':f===-1?'黑棋已有至少两个成五点，任意白应后黑都能成五。':'选择任意白应。黑棋将按复验过的策略自动落子。';
+ $('path').innerHTML=path.map((b,j)=>'<button class="'+(j%2?'white':'black')+'" data-step="'+Math.max(0,Math.floor((j-1)/2))+'"><em>'+(j+1)+'</em> '+cell(b)+'</button>').join('');$('path').scrollTop=$('path').scrollHeight;
+ draw();cards()
+}
+$('content').onclick=e=>{let el=e.target.closest('[data-w],[data-step]');if(!el)return;if(el.dataset.w!=null)play(+el.dataset.w);else jump(+el.dataset.step)};
+$('filter').oninput=$('sort').onchange=cards;
+$('next').onclick=()=>play(choices[0].w);
+$('long').onclick=()=>{start();for(let i=3;i<example.length;i+=2)play(example[i],false);show()};
+$('reset').onclick=start;$('again').onclick=start;$('back').onclick=()=>jump(ids.length-2);
+async function load(){
+ const payload='__PAYLOAD__',blob=new Blob([Uint8Array.from(atob(payload),c=>c.charCodeAt(0))]);
+ let d=await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).json();R=d.rows;root=d.root;example=d.line;
+ start();$('loading').hidden=true;$('content').hidden=false
+}
+load().catch(err=>{$('loading').textContent='读取失败，请使用支持本地解压的新版浏览器。'+err.message})
+</script></html>

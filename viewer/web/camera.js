@@ -16,7 +16,8 @@ function updateScenes(t){
  let again=false;
  for(const v of views){
    if(!ready||!v.showing||v.el.hidden||!v.w||!v.h||v.lost)continue;
-   const active=motion&&!$('modal').open&&(!$('panel').classList.contains('bigger')||v!==front);
+   const active=motion&&!$('modal').open&&!$('duel').open&&(!$('panel').classList.contains('bigger')||v!==front);
+   if(v.tween)v.interpolate(t);
    if(v.anim){
      const a=v.anim,f=clamp((t-a.ts)/a.ms,0,1),q=f*f*(3-2*f);
      v.zoom(a.x,a.y,Math.pow(a.k,q-a.last));a.last=q;
@@ -32,7 +33,7 @@ function updateScenes(t){
      if(v.drawCost<5)v.quality=1;
      v.updateBar();
    }
-   again||=v.dirty||!!v.anim||active&&v.moving;
+   again||=v.dirty||!!v.tween||!!v.anim||active&&v.moving;
  }
  if(again)invalidate();
 }
@@ -76,11 +77,16 @@ class Camera {
      if(Math.abs(e.deltaX)>1)this.pan(-e.deltaX,0);
    },{passive:false});
    el.addEventListener('pointerdown',e=>{
-     if(!ready||e.button!==0)return;
+     const panButton=!!this.directory&&(e.button===1||e.button===2);
+     if(!ready||e.button!==0&&!panButton)return;
+     if(panButton)e.preventDefault();
      this.drop();this.touch.set(e.pointerId,coords(e));
      el.setPointerCapture(e.pointerId);
      if(this.touch.size===1){
-       this.startPos=coords(e);this.drag=false;this.pressed=this.hit(...this.startPos);
+       this.startPos=coords(e);this.drag=false;this.panButton=panButton;
+       const k=this.directory?.at(...this.startPos);
+       this.pressed=panButton?null:k?{shelf:k,pointed:this.directory.pointed?{...this.directory.pointed,x:this.startPos[0]}:null}:
+         this.directory?.enabled()?null:this.hit(...this.startPos);
      }else this.drag=true;
      invalidate(this);
    });
@@ -92,10 +98,13 @@ class Camera {
        const past=this.drag;
        if(past||dist(this.startPos,xy)>5){
          this.drag=true;el.classList.add('drag');
+         if(!past&&this.directory&&!this.directory.pin)this.directory.close();
          if(this.touch.size>1)this.zoom(old[0],old[1],now[2]/old[2]);
-         const xy0=past?old:this.startPos;this.pan(now[0]-xy0[0],now[1]-xy0[1]);
+         const xy0=past?old:this.startPos;if(this.rotate&&this.touch.size===1&&!this.dragPan&&!this.panButton&&!e.shiftKey)this.rotate(now[0]-xy0[0],now[1]-xy0[1]);
+         else this.pan(now[0]-xy0[0],now[1]-xy0[1]);
        }
      }else if(e.pointerType!=='touch'&&!this.touch.size&&!$('popup').classList.contains('pinned')){
+       if(this.directory?.over(...xy))return;
        const item=this.hit(...xy);
        this.focus=item;el.style.cursor=item?'pointer':'';
        if(item?.expand)dismissTip();else preview(item,e.clientX,e.clientY);
@@ -108,18 +117,21 @@ class Camera {
        this.el.classList.remove('drag');
        if(!this.drag&&e.type==='pointerup'){
          const item=this.pressed;
-         if(item?.expand)this.expand(item);
+         if(item?.shelf)this.directory.click(item.shelf,e.pointerType==='touch',item.pointed);
+         else if(!item&&this.directory?.pin&&e.button===0)this.directory.close();
+         else if(item?.expand)this.expand(item);
          else if(item){
            if(e.pointerType==='touch')preview(item,e.clientX,e.clientY,true);
            else activate(item);
          }
        }
-       this.pressed=null;
+       this.pressed=null;this.drag=false;this.panButton=false;
      }
      invalidate(this);
    };
    for(const key of ['pointercancel','pointerup','lostpointercapture'])el.addEventListener(key,end);
    el.addEventListener('pointerleave',()=>{
+     if(this.directory&&!this.directory.pin)this.directory.close();
      this.focus=null;el.style.cursor='';
      if(!$('popup').classList.contains('pinned'))dismissTip();
      invalidate(this);
@@ -136,7 +148,7 @@ class Camera {
    });
  }
  get pointerCount(){return this.touch.size}
- drop(){this.anim=null;this.focus=null;this.el.style.cursor='';dismissTip()}
+ drop(){this.anim=null;this.tween=null;this.focus=null;this.el.style.cursor='';dismissTip()}
  resize(){
    const w=this.el.clientWidth,h=this.el.clientHeight;
    if(!w||!h)return;
