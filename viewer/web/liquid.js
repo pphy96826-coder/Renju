@@ -62,7 +62,7 @@ function buildSections(row){
  }
 }
 class LightBuffer{
- begin(c){
+ begin(c,packed){
    const W=c.canvas.width,H=c.canvas.height;
    if(W!==this.W||H!==this.H){
      this.W=W;this.H=H;
@@ -73,10 +73,14 @@ class LightBuffer{
      this.x0=W;this.y0=H;this.x1=this.y1=0;
    }
    const {used,colour,values}=this;
-   for(let i=0;i<this.length;i++){
+   if(this.packed){
+     colour.fill(0);
+     if(!packed)this.height.fill(0);
+   }else for(let i=0;i<this.length;i++){
      const index=used[i],j=index*4;
      values[j]=values[j+1]=values[j+2]=values[j+3]=0;colour[index]=0;this.height[index]=0;
    }
+   this.packed=packed;
    this.length=0;
  }
  paint(c,select,owner){
@@ -91,7 +95,13 @@ class LightBuffer{
      }
      active.n=this.length;active.serial++;
    }
-   for(let j=0;j<this.length;j++){
+   if(this.packed){
+     if(active)for(let j=0;j<this.length;j++){
+       const p=used[j];
+       active.heights[j]=this.height[p];active.points[j]=p;active.base[j]=colour[p];
+     }
+     x0=y0=0;x1=W-1;y1=H-1;
+   }else for(let j=0;j<this.length;j++){
      const p=used[j],x=p%W,y=p/W|0,i=4*p,a=values[i+3];
      if(a<=0)continue;
      x0=Math.min(x0,x);x1=Math.max(x1,x);
@@ -275,7 +285,10 @@ class Comb{
      if(Math.abs(a)>7||Math.abs(b)>7||Math.hypot(u-a,t-b)>.52)return;
      const row=plan.byW.get((b+7)*15+a+7);
      if(!row||v.row>=0&&v.row!==b+7)return;
-     return {bin:row.bands.find(b=>b.end===row.end),k:plan.n+1,depth:0};
+     const r=STONE*.5;
+     const bin=capView(v)?capBand(row,this.idle.projected?.goal||resolutionFor(v),(u-a)/r,(t-b)/r):
+       row.bands.find(b=>b.end===row.end);
+     return {bin,k:plan.n+1,depth:0};
    }
    let best,score=Infinity;
    const edge=radius+v.a*STONE*.5;
@@ -398,7 +411,7 @@ class Comb{
      this.drawn.prepare(this.ink,v,this.idle.plan,-1,row);
      this.last=stamp;this.drawKey='';
    }
-   const p=Math.round(this.shift*500);
+   const p=capView(v)?1:Math.round(this.shift*500);
    this.describe(this.drawn,this.backgroundKey+'/'+w,s.finish);
    if(this.drawKey!==p){this.drawn.render(this.shift);this.drawKey=p}
    if(!v.renderer.paint(time,true))lightSweep(this.ctx,this.drawn,v,time);

@@ -132,7 +132,53 @@
  }
  v.row=6;v.refresh();draw();
  ok(v.comb.count===plan.rows.filter(r=>Math.floor(r.w/15)===6).reduce((x,r)=>x+r.count,0),'row filter');
- v.row=-1;v.fit();v.orient('oblique');draw();
+ v.row=-1;v.fit();v.orient('overhead');draw();
+ // Compare the culled top projection to the full 3D sampler. Check
+ // disks fully visible, extending past the frame, and far off centre.
+ const base=viewBasis(v.comb.idle,0).basis.at(-1),seed=plan.byW.get(parseMove('I9'));
+ const r=STONE*.5;
+ for(const [scale,offset,goal] of [[1,0,64],[9,12,2048],[65,365,32768]]){
+   const p={...base};
+   for(const key of ['xx','xz','yx','yz','diameter'])p[key]*=scale;
+   p.x=320-offset-p.xx*seed.x-p.xz*seed.z;
+   p.y=210-p.yx*seed.x-p.yz*seed.z;
+   const full=samplesFor(seed,goal).list,seen=new Set();
+   visibleCaps(seed,p,640,420,goal,(u,t,x,z,end,rgb,opacity,j,length)=>{
+     const f=full[j];
+     ok(!seen.has(j)&&length===full.length&&f.end===end,'endcap interval');
+     near(f.x,x,'endcap x');near(f.z,z,'endcap z');
+     ok(capBand(seed,goal,x,z)===f.bin,'picked the rendered terminal length');
+     seen.add(j);
+   });
+   ok(seen.size>0,'no endcaps in view');
+   for(let j=0;j<full.length;j++){
+     const f=full[j],x=seed.x+r*f.x,z=seed.z+r*f.z;
+     const u=p.x+p.xx*x+p.xz*z,t=p.y+p.yx*x+p.yz*z;
+     if(u>=0&&t>=0&&u<=640&&t<=420)ok(seen.has(j),'visible ray culled');
+   }
+   if(goal===64)for(let i=0;i<91;i++){
+     const x=Math.sin(7*i)*.8,z=Math.cos(i*13)*.78;
+     const dist=f=>(f.x-x)**2+(f.z-z)**2;
+     const nearest=full.reduce((a,b)=>dist(a)<dist(b)?a:b);
+     ok(capBand(seed,goal,x,z)===nearest.bin,'wrong terminal in gap');
+   }
+   delete seed.rays;
+ }
+ for(const scale of [1,8,15,96]){
+   const [x,z]=coord(seed.w),[u,t]=worldPoint(v,x,z,plan.n);
+   v.zoom(u,t,scale/v.z);draw();
+   const p=viewBasis(v.comb.idle,0).basis.at(-1);
+   const count=resolutionFor(v),px=v.comb.idle.c.canvas.width/v.w,py=v.comb.idle.c.canvas.height/v.h;
+   let probes=0;
+   visibleCaps(seed,p,v.w*px,v.h*py,count,(a,b,x,z,end)=>{
+     if(probes>=12||a<4||b<4||a>v.w*px-4||b>v.h*py-4)return;
+     const pick=v.comb.ray(a/px,b/py);
+     ok(pick?.bin.w===seed.w&&pick.bin.end===end,'zoom selected wrong branch or colour '+scale);
+     probes++;
+   });
+   ok(probes>0&&(!seed.rays||seed.rays.goal<4096),'oversized picking array');
+ }
+ v.fit();v.orient('oblique');draw();
  motion=save;requestRedraw();
  return {checks,groups:plan.bands.length,total:plan.total,ends:[...heights].filter(Boolean),waist:waist.factor};
 })()

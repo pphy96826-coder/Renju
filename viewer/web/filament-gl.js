@@ -37,6 +37,12 @@ void main(){
  if(tips){
    vec2 v=vec2((gl_VertexID&1)==0?-1.:1.,(gl_VertexID&2)==0?-1.:1.);
    float h=material.w>.5 ? core : min(2.4,max(.6,view.y*sqrt(width*.17)*.49));
+   // Keep the round tips optically separate in a face-on view.
+   // Neighbour spacing in a filled disk scales as D / sqrt(N).
+   if(material.w<.5&&view.x>.99999){
+     float spacing=width*inversesqrt(max(1.,pigment.w));
+     h=min(h,max(.65,spacing*.418));
+   }
    extent=h+1.;
    offset=v*extent*vec2(1.,max(.07,view.x));
    transverse=vec3(v*extent,h);
@@ -56,6 +62,7 @@ void main(){
  // In a dense group, integrate many samples per pixel instead of
  // accumulating an opaque white patch.
  float density=min(1.,.21+1.36*width/pigment.w);
+ if(tips)density=max(density,.68);
  if(material.w>.5)density=1.;
  luminous=vec4(pigment.rgb,power*material.z*density);
  stats=vec4(aux.x/36.,material.y,material.w,p.z*view.z);
@@ -233,24 +240,31 @@ class FilamentRenderer{
      if(Number.isInteger(p.k))last[p.k]=j;
      horizon=Math.max(horizon,Math.abs(p.z)+10.6*(Math.abs(p.zx)+Math.abs(p.zz)));
    }
-   const goal=quick?12:Math.min(176,Math.max(36,resolutionFor(v)*2));
+   const top=capView(v);
+   const goal=top?resolutionFor(v,quick):quick?12:Math.min(320,Math.max(36,resolutionFor(v)*2));
    if(!quick&&!selected)ink.projected={view,goal};
    let arr=this.rays,len=0,count=0;
    const order=ink.paths.slice().sort((a,b)=>
      v.ay*((a.row.x-b.row.x)*v.ax+(a.row.z-b.row.z)*v.bx));
    for(const {row} of order){
+     const push=(x,z,end,tag,opacity,rgb,size)=>{
+       if(len+12>arr.length){
+         const bigger=new Float32Array(arr.length*2+12);bigger.set(arr);arr=this.rays=bigger;
+       }
+       arr[len++]=row.x;arr[len++]=row.z;arr[len++]=x*STONE*.5;arr[len++]=z*STONE*.5;
+       arr[len++]=last[end];arr[len++]=tag;arr[len++]=opacity;arr[len++]=row.count===1?1:0;
+       arr[len++]=rgb[0];arr[len++]=rgb[1];arr[len++]=rgb[2];arr[len++]=size;
+       count++;
+     };
+     if(top){
+       visibleCaps(row,basis.at(-1),this.w,this.h,goal,(U,V,x,z,end,rgb,opacity,j,length)=>{
+         push(x,z,end,(j*.61803398875+row.w*.73107+end*.10919)%1,opacity,rgb,length);
+       });
+       continue;
+     }
      if(!selected&&!inWindow(row,basis,this.w,this.h))continue;
      const samples=samplesFor(row,goal).list;
-     const extra=12*samples.length;
-     if(len+extra>=arr.length){
-       const bigger=new Float32Array(arr.length*2+extra);bigger.set(arr);arr=this.rays=bigger;
-     }
-     for(const s of samples){
-       arr[len++]=row.x;arr[len++]=row.z;arr[len++]=s.x*STONE*.5;arr[len++]=s.z*STONE*.5;
-       arr[len++]=last[s.end];arr[len++]=s.tag;arr[len++]=s.opacity;arr[len++]=row.count===1?1:0;
-       arr[len++]=s.rgb[0];arr[len++]=s.rgb[1];arr[len++]=s.rgb[2];arr[len++]=samples.length;
-       count++;
-     }
+     for(const s of samples)push(s.x,s.z,s.end,s.tag,s.opacity,s.rgb,samples.length);
    }
    ink.sampleCount=count;
    g.bindFramebuffer(g.FRAMEBUFFER,target.fb);g.viewport(0,0,this.w,this.h);
@@ -265,10 +279,10 @@ class FilamentRenderer{
    g.uniform3f(a.view,v.by,px,1/horizon);
    g.uniform1i(a.planes,0);
    g.bindVertexArray(this.geometry);g.bindBuffer(g.ARRAY_BUFFER,this.vertex);
-   g.bufferData(g.ARRAY_BUFFER,arr,g.DYNAMIC_DRAW,0,len);
+   if(len)g.bufferData(g.ARRAY_BUFFER,arr,g.DYNAMIC_DRAW,0,len);
    g.uniform1i(a.tips,0);
-   g.drawArraysInstanced(g.TRIANGLE_STRIP,0,basis.length*2,count);
-   if(v.by>.065){
+   if(count&&!top)g.drawArraysInstanced(g.TRIANGLE_STRIP,0,basis.length*2,count);
+   if(count&&v.by>.065){
      g.uniform1i(a.tips,1);
      g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,count);
    }

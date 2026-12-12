@@ -4414,7 +4414,7 @@ function buildSections(row){
  }
 }
 class LightBuffer{
- begin(c){
+ begin(c,packed){
    const W=c.canvas.width,H=c.canvas.height;
    if(W!==this.W||H!==this.H){
      this.W=W;this.H=H;
@@ -4425,10 +4425,14 @@ class LightBuffer{
      this.x0=W;this.y0=H;this.x1=this.y1=0;
    }
    const {used,colour,values}=this;
-   for(let i=0;i<this.length;i++){
+   if(this.packed){
+     colour.fill(0);
+     if(!packed)this.height.fill(0);
+   }else for(let i=0;i<this.length;i++){
      const index=used[i],j=index*4;
      values[j]=values[j+1]=values[j+2]=values[j+3]=0;colour[index]=0;this.height[index]=0;
    }
+   this.packed=packed;
    this.length=0;
  }
  paint(c,select,owner){
@@ -4443,7 +4447,13 @@ class LightBuffer{
      }
      active.n=this.length;active.serial++;
    }
-   for(let j=0;j<this.length;j++){
+   if(this.packed){
+     if(active)for(let j=0;j<this.length;j++){
+       const p=used[j];
+       active.heights[j]=this.height[p];active.points[j]=p;active.base[j]=colour[p];
+     }
+     x0=y0=0;x1=W-1;y1=H-1;
+   }else for(let j=0;j<this.length;j++){
      const p=used[j],x=p%W,y=p/W|0,i=4*p,a=values[i+3];
      if(a<=0)continue;
      x0=Math.min(x0,x);x1=Math.max(x1,x);
@@ -4627,7 +4637,10 @@ class Comb{
      if(Math.abs(a)>7||Math.abs(b)>7||Math.hypot(u-a,t-b)>.52)return;
      const row=plan.byW.get((b+7)*15+a+7);
      if(!row||v.row>=0&&v.row!==b+7)return;
-     return {bin:row.bands.find(b=>b.end===row.end),k:plan.n+1,depth:0};
+     const r=STONE*.5;
+     const bin=capView(v)?capBand(row,this.idle.projected?.goal||resolutionFor(v),(u-a)/r,(t-b)/r):
+       row.bands.find(b=>b.end===row.end);
+     return {bin,k:plan.n+1,depth:0};
    }
    let best,score=Infinity;
    const edge=radius+v.a*STONE*.5;
@@ -4750,7 +4763,7 @@ class Comb{
      this.drawn.prepare(this.ink,v,this.idle.plan,-1,row);
      this.last=stamp;this.drawKey='';
    }
-   const p=Math.round(this.shift*500);
+   const p=capView(v)?1:Math.round(this.shift*500);
    this.describe(this.drawn,this.backgroundKey+'/'+w,s.finish);
    if(this.drawKey!==p){this.drawn.render(this.shift);this.drawKey=p}
    if(!v.renderer.paint(time,true))lightSweep(this.ctx,this.drawn,v,time);
@@ -4767,17 +4780,26 @@ class Comb{
 // calculation always see the original integer counts. A rendered ray
 // covers a disjoint integer interval, never a fabricated continuation.
 const GOLDEN=2.399963229728653;
-function resolutionFor(v,select=false,quick=false){
+function resolutionFor(v,quick=false){
  const d=v.a*STONE*v.px;
- // Discrete detail steps keep the same ray layout through small zooms.
+ // The orthographic plan projects each vertical run to its own cap.
+ // Its detail depends on *area*. Projecting the side instead samples
+ // across the width. Neither changes a single game or its height.
+ if(capView(v)){
+   const q=Math.max(1,d/(quick?8:4.4));
+   return clamp(2**Math.ceil(Math.log2(q)*2),quick?8:36,quick?8192:2097152);
+ }
  if(quick)return 3;
- const level=2**Math.ceil(Math.log2(Math.max(4,d)/1.48));
- return Math.min(select?768:192,Math.max(10,level*(select?3:1)));
+ return clamp(2**Math.ceil(Math.log2(Math.max(4,d)/1.48)),10,192);
 }
-function samplesFor(row,goal){
- const cached=row.rays;
- if(cached?.goal===goal)return cached;
- const a=[],howMany=row.count,spans=[];
+function capView(v){
+ return v.by>0&&Math.abs(v.ay)<1e-7&&v.tween?.type!=='join';
+}
+// Each physical length gets a contiguous integer interval and at least
+// one optical representative. This allocation is shared by both views.
+function divideDisk(row,goal){
+ if(row.disk?.goal===goal)return row.disk;
+ const howMany=row.count,spans=[];
  const minimum=row.bands.length;
  let length=0;
  const rest=Math.max(0,goal-minimum);
@@ -4787,27 +4809,94 @@ function samplesFor(row,goal){
    const start=length;length+=size;
    spans.push({bin,size,start});
  }
+ for(const part of spans){
+   const density=(part.bin.hi-part.bin.lo)*length/(howMany*part.size);
+   part.opacity=.25+.69*Math.min(1,Math.pow(density,.23));
+ }
+ return row.disk={goal,spans,length};
+}
+function samplesFor(row,goal){
+ if(row.rays?.goal===goal)return row.rays;
+ const a=[],{spans,length}=divideDisk(row,goal);
  const phase=row.w*1.48257;
- for(const {bin,size,start} of spans){
+ for(const {bin,size,start,opacity} of spans){
    const n=bin.hi-bin.lo;
-   const share=n/howMany;
+   const stride=Math.floor(n/size),rest=n%size;
    for(let i=0;i<size;i++){
      const j=i+start;
-     const lo=bin.lo+Math.floor(n*i/size);
-     const hi=bin.lo+Math.floor(n*(i+1)/size);
+     // Quotient and remainder avoid forming n * sampleIndex past 2^53.
+     const lo=bin.lo+stride*i+Math.floor(rest*i/size);
+     const hi=bin.lo+stride*(i+1)+Math.floor(rest*(i+1)/size);
      // Area-uniform phyllotaxis inside a round socket. Terminal classes
      // are stratified so that even a rare length reaches its true tip.
      const theta=phase+GOLDEN*j;
      const r=length===1?0:Math.sqrt((j+.49)/length)*.987;
      const end=bin.end;
-     const density=share*length/size;
-     const transmission=.25+.69*Math.min(1,Math.pow(density,.23));
      const tag=(j*.61803398875+row.w*.73107+end*.10919)%1;
      const rgb=filamentColour(end);
-     a.push({x:r*Math.cos(theta),z:r*Math.sin(theta),tag,end,bin,lo,hi,opacity:transmission,rgb});
+     a.push({x:r*Math.cos(theta),z:r*Math.sin(theta),tag,end,bin,lo,hi,opacity,rgb});
    }
  }
  return row.rays={goal,list:a};
+}
+// Orthographic plan. Visit the same sunflower disk without constructing
+// an array of hidden rays. Arbitrary angles keep using the full 3D view.
+// Outward rounding also retains endcaps which straddle an edge pixel.
+const capCos=Math.cos(GOLDEN),capSin=Math.sin(GOLDEN);
+function visibleCaps(row,p,W,H,goal,visit){
+ const x=p.x+p.xx*row.x+p.xz*row.z,y=p.y+p.yx*row.x+p.yz*row.z;
+ const dx=Math.max(0,-x,x-W),dy=Math.max(0,-y,y-H),R=p.diameter*.5;
+ if(dx*dx+dy*dy>(R+5)*(R+5))return;
+ const {spans,length}=divideDisk(row,goal);
+ const radius=STONE*.5,phase=row.w*1.48257;
+ const du=p.xx*radius,dv=p.xz*radius,eu=p.yx*radius,ev=p.yz*radius;
+ let from=0,to=length;
+ if(length>512){
+   const nearest=Math.max(0,Math.hypot(dx,dy)-5),far=Math.hypot(Math.max(x,W-x),Math.max(y,H-y))+5;
+   const minR=.987*radius*Math.hypot(p.yx,p.yz),maxR=.987*radius*Math.hypot(p.xx,p.xz);
+   from=Math.max(0,Math.floor(length*(nearest/Math.max(minR,maxR))**2)-2);
+   to=Math.min(length,Math.ceil(length*(far/Math.min(minR,maxR))**2)+2);
+ }
+ const norm=length===1?0:.987/Math.sqrt(length);
+ for(const {bin,size,start,opacity} of spans){
+   const begin=Math.max(start,from),stop=Math.min(start+size,to);
+   if(begin>=stop)continue;
+   const end=bin.end,rgb=filamentColour(end);
+   const angle=phase+GOLDEN*begin;
+   let a=Math.cos(angle)*norm,b=Math.sin(angle)*norm;
+   for(let j=begin;j<stop;j++){
+     const r=Math.sqrt(j+.49),u=r*a,v=r*b;
+     const t=capCos*a-capSin*b;
+     b=capSin*a+capCos*b;a=t;
+     const U=x+u*du+v*dv,V=y+u*eu+v*ev;
+     if(length>1&&(U< -4||U>W+4||V< -4||V>H+4))continue;
+     visit(U,V,u,v,end,rgb,opacity,j,length);
+   }
+ }
+}
+// Invert the same disk used for rendering. Find the closest endcap in
+// the board plane without expanding an entire high-zoom branch. Since
+// radius is monotone in the sample index, once the radial difference
+// exceeds the best 2D distance there is no better candidate on that side.
+function capBand(row,goal,x,z){
+ if(row.bands.length===1)return row.bands[0];
+ const {length,spans}=divideDisk(row,goal);
+ const scale=Math.sqrt(length)/.987;
+ const u=x*scale,t=z*scale,d=Math.hypot(u,t);
+ const middle=clamp(Math.round(d*d-.49),0,length-1);
+ let best=Infinity,hit=middle;
+ const phase=row.w*1.48257;
+ const probe=j=>{
+   const r=Math.sqrt(j+.49);
+   if((r-d)**2>best)return false;
+   const a=phase+j*GOLDEN;
+   const s=(u-r*Math.cos(a))**2+(t-r*Math.sin(a))**2;
+   if(s<best){best=s;hit=j}
+   return true;
+ };
+ for(let i=middle;i>=0&&probe(i);i--){}
+ for(let i=middle+1;i<length&&probe(i);i++){}
+ return spans.find(b=>hit<b.start+b.size).bin;
 }
 // New local samples are generated only after the player chooses a reply.
 // A disk at depth 17 never allocates its theoretical 16^17 parent grid.
@@ -4910,6 +4999,7 @@ function carve(plan){
    maximum=Math.max(maximum,row.count);
  }
  plan.maximum=maximum;plan.final=maximum===1;
+ plan.hasSingle=plan.rows.some(r=>r.count===1);
  plan.spread=Math.max(2,Math.min(13,...plan.bands.map(b=>b.end-plan.n)));
  plan.carved=true;
 }
@@ -4983,8 +5073,8 @@ function opticalMaterial(end){
 // surface and the arclength coordinate for the travelling light. No
 // shadow or bloom enters the diameter calculation.
 class CrystalBuffer extends LightBuffer {
- begin(c){
-   super.begin(c);
+ begin(c,packed=false){
+   super.begin(c,packed);
    if(!this.zs||this.zs.length!==this.W*this.H){
      this.zs=new Float32Array(this.W*this.H);
      this.phases=new Float32Array(this.W*this.H);
@@ -5103,10 +5193,61 @@ function seal(b,x,y,z,r,depth,rgb,k){
      values[offset]=Math.min(1,f*rgb[0]+shine);
      values[offset+1]=Math.min(1,f*rgb[1]+shine);
      values[offset+2]=Math.min(1,f*rgb[2]+shine);
-     values[offset+3]=1;height[q]=k;zs[q]=z+v*r;
+     values[offset+3]=1;height[q]=k;zs[q]=z+v*r;b.phases[q]=0;
    }
  }
 }
+// The CPU plan view stamps each magnified filament at eighth-pixel
+// precision. Precompute the very same lit glass profile as seal() once
+// per physical size, instead of evaluating square roots for every pixel.
+// The last physical strand still uses the full on-board stone geometry.
+const endStamps=new Map();
+function endStamp(size){
+ const index=clamp(Math.round(24*size),12,52);
+ if(endStamps.has(index))return endStamps.get(index);
+ const radius=index/24;
+ const area=36*64;
+ const result={offset:new Int8Array(area*26),ink:new Uint32Array(area*26),length:new Uint8Array(area)};
+ for(let end=9;end<=35;end+=2){
+   const rgb=filamentColour(end);
+   for(let f=0;f<64;f++){
+     const bin=64*end+f;
+     const ox=((f&7)+.5)*.125,oy=((f>>3)+.5)*.125;
+     let k=0;
+     for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){
+       const u=(i+.5-ox)/radius,v=(j+.5-oy)/radius,t=Math.sqrt(u*u+v*v);
+       if(t>1)continue;
+       const light=t>.88?.93:.48+.17*u-.17*v;
+       const gleam=t>.83?.52:Math.max(0,.22-v*.2);
+       const channel=i=>Math.min(255,258.825*(rgb[i]*light+gleam))|0;
+       const id=26*bin+k++;
+       result.offset[id]=((j+2)<<3)|(i+2);
+       result.ink[id]=channel(0)|(channel(1)<<8)|(channel(2)<<16)|0xff000000;
+     }
+     result.length[bin]=k;
+   }
+ }
+ endStamps.set(index,result);
+ return result;
+}
+function markEnd(b,s,x,y,end,seq){
+ const {W,H,colour,used,height}=b;
+ const i=Math.floor(x),j=Math.floor(y);
+ const bin=(end<<6)|(((y-j)*8|0)<<3)|((x-i)*8|0);
+ const start=26*bin,last=start+s.length[bin];
+ const phase=32*end+((seq*17)&15);
+ let n=b.length;
+ for(let m=start;m<last;m++){
+   const off=s.offset[m],a=i+(off&7)-2,t=j+(off>>3)-2;
+   if(a<0||t<0||a>=W||t>=H)continue;
+   const q=t*W+a;
+   if(!colour[q])used[n++]=q;
+   else if(height[q]>phase)continue;
+   colour[q]=s.ink[m];height[q]=phase;
+ }
+ b.length=n;
+}
+
 let crystalBuffer,travelBuffer;
 function crystalScene(ink,amount){
  const {v,plan,only,c}=ink;
@@ -5118,14 +5259,32 @@ function crystalScene(ink,amount){
  const buffer=quick?(travelBuffer??=new CrystalBuffer()):(crystalBuffer??=new CrystalBuffer());
  const view=viewBasis(ink,amount,quick?1:2,target);
  const {basis,px}=view;
- buffer.begin(target);
- const goal=resolutionFor(v,false,quick);
+ const goal=resolutionFor(v,quick),top=capView(v);
+ const packed=top&&!plan.hasSingle;
+ buffer.begin(target,packed);
  if(!quick&&!only)ink.projected={view,goal};
  let physical=0;
  const caps=[];
  for(const {row} of ink.paths){
    const x0=row.x,z0=row.z;
    const single=row.count===1;
+   if(top){
+     const p=basis.at(-1);
+     // At each terminal the pitch equals one. The camera axis is
+     // parallel to the fibres, so the actual endpoint is visible.
+     const R=p.diameter*.5;
+     const head=single?R:clamp(Math.sqrt(R)*.37,.65,1.68)*px**.28;
+     const stamp=packed?endStamp(head):null;
+     visibleCaps(row,p,buffer.W,buffer.H,goal,(u,t,dx,dz,end,rgb,opacity,j)=>{
+       if(stamp){
+         markEnd(buffer,stamp,u,t,end,j);physical++;return;
+       }
+       const depth=(end-v.centerPly)*v.rise*v.a*px;
+       seal(buffer,u,t,depth,head,1,rgb,end);
+       physical++;
+     });
+     continue;
+   }
    if(!only&&!inWindow(row,basis,buffer.W,buffer.H))continue;
    const samples=quick&&!single?travelRays(row):samplesFor(row,goal).list;
    for(const ray of samples){
@@ -5165,7 +5324,7 @@ function crystalScene(ink,amount){
    c.clearRect(0,0,c.canvas.width,c.canvas.height);
    c.drawImage(target.canvas,0,0,c.canvas.width,c.canvas.height);
  }
- ink.sampleCount=physical;ink.caps=caps;
+ ink.sampleCount=physical;
 }
 
 function motionRaster(c,ink){
@@ -5218,6 +5377,12 @@ void main(){
  if(tips){
    vec2 v=vec2((gl_VertexID&1)==0?-1.:1.,(gl_VertexID&2)==0?-1.:1.);
    float h=material.w>.5 ? core : min(2.4,max(.6,view.y*sqrt(width*.17)*.49));
+   // Keep the round tips optically separate in a face-on view.
+   // Neighbour spacing in a filled disk scales as D / sqrt(N).
+   if(material.w<.5&&view.x>.99999){
+     float spacing=width*inversesqrt(max(1.,pigment.w));
+     h=min(h,max(.65,spacing*.418));
+   }
    extent=h+1.;
    offset=v*extent*vec2(1.,max(.07,view.x));
    transverse=vec3(v*extent,h);
@@ -5237,6 +5402,7 @@ void main(){
  // In a dense group, integrate many samples per pixel instead of
  // accumulating an opaque white patch.
  float density=min(1.,.21+1.36*width/pigment.w);
+ if(tips)density=max(density,.68);
  if(material.w>.5)density=1.;
  luminous=vec4(pigment.rgb,power*material.z*density);
  stats=vec4(aux.x/36.,material.y,material.w,p.z*view.z);
@@ -5414,24 +5580,31 @@ class FilamentRenderer{
      if(Number.isInteger(p.k))last[p.k]=j;
      horizon=Math.max(horizon,Math.abs(p.z)+10.6*(Math.abs(p.zx)+Math.abs(p.zz)));
    }
-   const goal=quick?12:Math.min(176,Math.max(36,resolutionFor(v)*2));
+   const top=capView(v);
+   const goal=top?resolutionFor(v,quick):quick?12:Math.min(320,Math.max(36,resolutionFor(v)*2));
    if(!quick&&!selected)ink.projected={view,goal};
    let arr=this.rays,len=0,count=0;
    const order=ink.paths.slice().sort((a,b)=>
      v.ay*((a.row.x-b.row.x)*v.ax+(a.row.z-b.row.z)*v.bx));
    for(const {row} of order){
+     const push=(x,z,end,tag,opacity,rgb,size)=>{
+       if(len+12>arr.length){
+         const bigger=new Float32Array(arr.length*2+12);bigger.set(arr);arr=this.rays=bigger;
+       }
+       arr[len++]=row.x;arr[len++]=row.z;arr[len++]=x*STONE*.5;arr[len++]=z*STONE*.5;
+       arr[len++]=last[end];arr[len++]=tag;arr[len++]=opacity;arr[len++]=row.count===1?1:0;
+       arr[len++]=rgb[0];arr[len++]=rgb[1];arr[len++]=rgb[2];arr[len++]=size;
+       count++;
+     };
+     if(top){
+       visibleCaps(row,basis.at(-1),this.w,this.h,goal,(U,V,x,z,end,rgb,opacity,j,length)=>{
+         push(x,z,end,(j*.61803398875+row.w*.73107+end*.10919)%1,opacity,rgb,length);
+       });
+       continue;
+     }
      if(!selected&&!inWindow(row,basis,this.w,this.h))continue;
      const samples=samplesFor(row,goal).list;
-     const extra=12*samples.length;
-     if(len+extra>=arr.length){
-       const bigger=new Float32Array(arr.length*2+extra);bigger.set(arr);arr=this.rays=bigger;
-     }
-     for(const s of samples){
-       arr[len++]=row.x;arr[len++]=row.z;arr[len++]=s.x*STONE*.5;arr[len++]=s.z*STONE*.5;
-       arr[len++]=last[s.end];arr[len++]=s.tag;arr[len++]=s.opacity;arr[len++]=row.count===1?1:0;
-       arr[len++]=s.rgb[0];arr[len++]=s.rgb[1];arr[len++]=s.rgb[2];arr[len++]=samples.length;
-       count++;
-     }
+     for(const s of samples)push(s.x,s.z,s.end,s.tag,s.opacity,s.rgb,samples.length);
    }
    ink.sampleCount=count;
    g.bindFramebuffer(g.FRAMEBUFFER,target.fb);g.viewport(0,0,this.w,this.h);
@@ -5446,10 +5619,10 @@ class FilamentRenderer{
    g.uniform3f(a.view,v.by,px,1/horizon);
    g.uniform1i(a.planes,0);
    g.bindVertexArray(this.geometry);g.bindBuffer(g.ARRAY_BUFFER,this.vertex);
-   g.bufferData(g.ARRAY_BUFFER,arr,g.DYNAMIC_DRAW,0,len);
+   if(len)g.bufferData(g.ARRAY_BUFFER,arr,g.DYNAMIC_DRAW,0,len);
    g.uniform1i(a.tips,0);
-   g.drawArraysInstanced(g.TRIANGLE_STRIP,0,basis.length*2,count);
-   if(v.by>.065){
+   if(count&&!top)g.drawArraysInstanced(g.TRIANGLE_STRIP,0,basis.length*2,count);
+   if(count&&v.by>.065){
      g.uniform1i(a.tips,1);
      g.drawArraysInstanced(g.TRIANGLE_STRIP,0,4,count);
    }
