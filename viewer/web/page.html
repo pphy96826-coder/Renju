@@ -153,17 +153,17 @@
   <div>
     <div class="eyebrow"><i></i>H8 <span>/</span> 计算机辅助证明</div>
     <h2>每一条白应，<br>都有据可查。</h2>
-    <p>黑一固定 H8，双方不交换、不停着。白方可以落在任意空点。黑方恰五优先，禁长连、四四、三三。这里的 35 手包含双方落子，是已验证的上界，最短必胜手数仍未知。</p>
+    <p>黑一固定 H8，双方不交换、不停着。白方可以落在任意空点。黑方恰五优先，禁长连、四四、三三。黑方最迟第 35 手能胜，白二 H9 可守过黑 33。双方合计 35 手，恰好是黑方保证取胜的最短手数。</p>
     <button class="caseLink" id="caseStudy">看一个例子 · 白 18 下 O10，黑棋能早赢四手<span data-icon="arrow"></span></button>
     <div class="proofLinks">
       <a class="launch" id="download" href="Play-v81.html" download="Play-v81.html"><span data-icon="download"></span>下载离线版</a>
-      <a class="capsule" href="https://github.com/pphy96826-coder/Renju/tree/main/proof" target="_blank" rel="noopener">复验证书<span data-icon="upRight"></span></a>
+      <a class="capsule" href="https://github.com/pphy96826-coder/Renju#复验证书" target="_blank" rel="noopener">复验上下界<span data-icon="upRight"></span></a>
     </div>
   </div>
   <div class="facts">
     <div><strong>224</strong><p><b>白二落点</b>按全盘旋转与镜像分为 35 组。</p></div>
     <div><strong>49,728</strong><p><b>白二、白四组合</b>黑三在白四之前固定，每支覆盖 222 个白四。</p></div>
-    <div><strong>62</strong><p><b>证书分卷</b>后续逐层核对全部合法白应，直至黑方合法成五。</p></div>
+    <div><strong>62</strong><p><b>黑胜证书分卷</b>后续逐层核对全部合法白应，直至黑方合法成五。</p></div>
   </div>
 </section>
 </main>
@@ -197,7 +197,7 @@
     <p>「逐手图」将白着和黑着分开画。每个分叉都来自当前盘面的合法白应，黑方只选一着。点白节点停在黑应之前，点黑节点直接回到该局面。点右侧加号单独展开或收起一个子树。</p>
     <h3>最长手数</h3>
     <p>「原谱最长」打开时，格中数字代表白方下在该点后，继续尽量拖长时，按这套黑棋策略最晚获胜的总手数，含双方已下的棋子。选择「最长线演示」可自动走完一条。点棋序随时回看，另走一步可从此处分支。</p>
-    <p>例子里已下 17 手，白棋选 O10 后，黑按原谱应 K12 最长到第 31 手，从当前起还可走 14 手。短杀复查另试连续冲四。若黑改下 E11，可以最迟在第 27 手取胜。两者都是上界，最短强制胜手数仍未知。短杀复查不改变原谱和对弈记录。</p>
+    <p>例子里已下 17 手，白棋选 O10 后，黑按原谱应 K12 最长到第 31 手，从当前起还可走 14 手。短杀复查另试连续冲四。若黑改下 E11，可以最迟在第 27 手取胜。两者都是该局面的上界，局面本身的最短强制胜手数仍未知。短杀复查不改变原谱和对弈记录。</p>
     <h3>操作</h3>
     <p>悬停看谱，拖动平移，滚轮或双指缩放。触屏轻点树节点后可以确认进入。可用左右方向键回看回合。在棋盘中使用方向键选择交点，按回车落子。按 Esc 可关闭浮窗或退出放大。</p>
     <p class="sub">本页通过预计算的策略查表，完整的证书复验可在仓库根目录运行 make verify。花月与浦月名称参照中国五子棋竞赛规则附录一。</p>

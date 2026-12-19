@@ -1,12 +1,21 @@
 # 连珠必胜树 · H8
 
-[在线封面](https://pphy96826-coder.github.io/Renju/)　·　[直接选枝](https://pphy96826-coder.github.io/Renju/#play)　·　[证明过程](guide/PROOF.md)　·　[下载离线版](https://pphy96826-coder.github.io/Renju/Play-v81.html)　·　[证明与规则](proof/Summary-v80.md)　·　[全盘复验](#复验证书)
+[在线封面](https://pphy96826-coder.github.io/Renju/)　·　[直接选枝](https://pphy96826-coder.github.io/Renju/#play)　·　[黑胜上界](guide/PROOF.md)　·　[下载离线版](https://pphy96826-coder.github.io/Renju/Play-v81.html)　·　[白防下界](lower/)　·　[下载白防证书](https://github.com/pphy96826-coder/Renju/releases/tag/h9-b33-v1)　·　[English](lower/VERIFY.en.md)　·　[全盘复验](#复验证书)
 
 [![H8 连珠必胜树，224 个白二落点组成 35 个对称枝簇](docs/poster.webp)](https://pphy96826-coder.github.io/Renju/)
 
-在 **15×15、黑一固定 H8、黑有禁手、双方不换色且不停着** 的规则下，这套策略覆盖白方全部实战应手，最迟第 **35 手**黑棋合法成五。总手数包含双方已下的棋子。这里给出的是一套可执行策略和经计算机复验的上界。最短必胜手数仍未确定。
+**黑一固定 H8 时，黑方保证获胜的最短总手数恰为 35。** 总手数从黑一开始，计入双方落子。黑棋第 35 手是黑方第 18 次落子。具体对局可以更早结束。
 
-白方可下任意空点，五连及长连均胜。黑方恰五优先，未成恰五时禁长连、四四、三三。活三的延伸点递归检查。证明还对黑方施加[生成区和 18 个固定着](proof/Summary-v80.md)约束。结论不涉及交换、指定开局等竞赛开局协议，也未经形式化证明助手核验。
+| 结论 | 需要证明什么 | 证据与构造 |
+| --- | --- | --- |
+| 至多 35 手 | 对任意白方走法，黑方都有一套策略最迟在第 35 手合法成五。 | [黑方进攻策略 v80](guide/PROOF.md)覆盖全部 224 个白二 |
+| 至少 35 手 | 白二走 H9，此后对任意合法黑着，白方都有应手使黑方直到第 33 手走完仍未赢。黑方只能在奇数手获胜。 | [白方防守策略 v1](lower/)以 118 个镜像代表覆盖全部 223 个黑三 |
+
+棋盘为 15×15，黑一固定 H8，双方不换色、不停着。白方五连或长连均胜。黑方恰五优先，未成恰五时禁长连、四四、三三。活三的延伸点递归检查。上界策略额外遵守[生成区和 18 个固定着](proof/Summary-v80.md)，下界允许黑方在全盘任意合法位置落子。结论限于这套棋规与初始条件。两侧都是可重放的计算机辅助证明，尚未经形式化证明助手核验。
+
+## 黑方进攻谱
+
+网页展示黑方的固定策略。白方的下界证书可在[独立目录](lower/)查阅，其中包含[全部黑三的白四应手](lower/data/black-thirds.csv)、[26,078 个黑五的白六应手](lower/data/white-six.csv)和[逐支复验结果](lower/data/replay.json)。
 
 | 证明范围 | 覆盖 |
 | --- | ---: |
@@ -33,7 +42,11 @@
 
 ## 复验证书
 
-Linux 或 macOS，Python 3.10+、C11 和 C++17 编译器、Make。验证无须 GPU、Rapfi、模型权重或网络。直接克隆即可获得全部分卷。
+Linux 或 macOS，Python 3.10+（含 lzma）、C11 和 C++17 编译器、Make。复验两侧都不需要 GPU、Rapfi 或神经网络权重。
+
+### 黑方上界
+
+仓库含全部 62 卷黑胜证书，克隆后可以离线验证。
 
 ```sh
 git clone https://github.com/pphy96826-coder/Renju.git
@@ -49,6 +62,23 @@ PASS 35 / 35 representatives, 224 / 224 actual White 2, 49728 / 49728 actual Whi
 ```
 
 内存紧张时可降低 `JOBS`。也可以直接运行 `cd proof && sh verify.sh`，它会在原目录生成复验结果。更推荐在仓库根目录用 `make verify` 保留原始数据。
+
+### 白方下界
+
+[白防证书](https://github.com/pphy96826-coder/Renju/releases/tag/h9-b33-v1)单独放在 GitHub Release，共 258 个 XZ 分卷，合计 8,201,847,564 字节。下面的命令会自动下载缺失的分卷并按流复验。首次完整下载后可以离线重放。
+
+```sh
+make lower-quick                # 先验最小的一支，约 3.2 MB
+make lower-verify JOBS=4        # 全部 118 支
+```
+
+完整复验应输出
+
+```text
+PASS H8 H9 through Black 33 | 118/118 representatives | 223/223 Black thirds | 75106161192 nodes
+```
+
+75,106,161,192 是代表分支中的证明节点总数。单支抽查只能确认对应分支。详见[构造过程和复验命令](lower/README.md)、[规约的数学依据](lower/PROOF.md)、[分卷校验和](lower/data/SHA256SUMS)。运行 `make lower-test` 可编译构造工具、交叉检查禁手并从一个五手局面重建防守子树。
 
 ### 生成一个短杀证明
 
@@ -74,6 +104,6 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory docs
 ## 使用许可
 
 - 项目源码、网页程序和由绘图代码生成的光学素材采用 [GPL-3.0-only](LICENSE)。分发修改后的衍生程序时，应遵守该许可证及其对应源码要求。
-- 棋谱、策略数据、证明证书、结果表和项目说明采用 [CC BY 4.0](LICENSES/CC-BY-4.0.txt)。建议署名为「[pphy96826-coder / Renju](https://github.com/pphy96826-coder/Renju)，H8 证明谱 v80，CC BY 4.0」，改编时注明修改。
+- 棋谱、策略数据、证明证书、结果表和项目说明采用 [CC BY 4.0](LICENSES/CC-BY-4.0.txt)。建议署名为「[pphy96826-coder / Renju](https://github.com/pphy96826-coder/Renju)，H8 黑胜谱 v80 与 H9 白防证书 v1，CC BY 4.0」，改编时注明修改。
 - 打包网页同时含程序与数据，各部分适用各自的许可。外部引擎、神经网络权重、论文和课程材料不随项目分发。
 

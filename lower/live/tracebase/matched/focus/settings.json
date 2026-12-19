@@ -1,0 +1,25 @@
+{
+ "tasks": 984,
+ "dependencies": 2463,
+ "parents": 118,
+ "eligible": 69,
+ "caps": [
+  2600000,
+  5200000,
+  12400000
+ ],
+ "jobs": 96,
+ "verify": 12,
+ "width": 3,
+ "end": 33,
+ "rule": "history",
+ "order": "fixture",
+ "slice": 200000,
+ "bits": 16,
+ "focus": true,
+ "journal": false,
+ "seeded": false,
+ "input_key": "e993c3ce90c9c233e6724086261c73f6839f1204f8c19a2b6d0ba397190c876a",
+ "solver": "3a94ae2c803ee0ff901534c61670396167eeac044f54f1907260a8d1c72f53fd",
+ "checker": "a05b35a50eb6f19089f3147fb4af464423c132c63ef953a30e4b68ac58d0f397"
+}
