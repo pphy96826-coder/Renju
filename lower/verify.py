@@ -13,6 +13,7 @@ import os
 from pathlib import Path
 import re
 import shlex
+import ssl
 import subprocess
 import sys
 from tempfile import NamedTemporaryFile, TemporaryDirectory
@@ -91,6 +92,18 @@ def sha_file(path):
     return h.hexdigest()
 
 
+def download_context():
+    """Use the system CA bundle if a macOS Python has no default trust paths."""
+    if sys.platform == "darwin":
+        trust = ssl.get_default_verify_paths()
+        system = Path("/etc/ssl/cert.pem")
+        if (not trust.cafile and not trust.capath and
+                trust.openssl_cafile_env not in os.environ and
+                trust.openssl_capath_env not in os.environ and system.is_file()):
+            return ssl.create_default_context(cafile=str(system))
+    return None
+
+
 def acquire(v, cache, download):
     target = cache / v["name"]
     if target.exists():
@@ -103,7 +116,7 @@ def acquire(v, cache, download):
         tmp = None
         try:
             request = urllib.request.Request(URL + v["name"], headers={"User-Agent": "Renju-H9-verifier/1"})
-            with urllib.request.urlopen(request, timeout=120) as source:
+            with urllib.request.urlopen(request, timeout=120, context=download_context()) as source:
                 need(source.geturl().startswith("https://"), "unexpected redirect")
                 total, digest = 0, hashlib.sha256()
                 with NamedTemporaryFile(dir=cache, delete=False) as dest:

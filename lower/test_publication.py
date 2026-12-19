@@ -7,14 +7,16 @@ import io
 import json
 import lzma
 from pathlib import Path
+import ssl
 import tempfile
 import unittest
+from unittest.mock import patch
 
 from construct import heads, openings, index_rows, Reader
 from cover import combine
 from defense import Worker, Replay, parsed, digest, encode, raw
 from tools.make_manifest import assemble, public_files
-from verify import expand, frames, layout, check_one, MANIFEST
+from verify import expand, frames, layout, check_one, MANIFEST, download_context
 
 
 def fixture():
@@ -47,6 +49,21 @@ class Publication(unittest.TestCase):
         self.assertEqual(len(layout(self.metadata)), 223)
         self.assertEqual(self.metadata["answers"]["I9"], "G7")
         self.assertEqual(self.metadata["answers"]["G9"], "I7")
+
+    def test_mac_download_uses_system_roots_only_for_empty_defaults(self):
+        missing = ssl.get_default_verify_paths()._replace(cafile=None, capath=None)
+        with patch("verify.sys.platform", "darwin"), patch.dict("os.environ", {}, clear=True), \
+                patch("verify.ssl.get_default_verify_paths", return_value=missing) as paths, \
+                patch("verify.Path.is_file", return_value=True), \
+                patch("verify.ssl.create_default_context") as context:
+            self.assertIs(download_context(), context.return_value)
+            context.assert_called_once_with(cafile="/etc/ssl/cert.pem")
+            for setting in (missing.openssl_cafile_env, missing.openssl_capath_env):
+                with patch.dict("os.environ", {setting: "/custom"}):
+                    self.assertIsNone(download_context())
+            paths.return_value = missing._replace(cafile="/already-configured")
+            self.assertIsNone(download_context())
+            self.assertEqual(context.call_count, 1)
 
     def test_manifest_rejects_wrong_history_or_digest(self):
         for key, fake in (("history", "H8 H9 A1 H8"), ("end", 31), ("sha256", "0" * 64),
